@@ -17,8 +17,11 @@ export default class BootScene extends Phaser.Scene {
       bar.width = barWidth * value;
     });
 
-    // Load the quiz questions. Later we add sprites, audio and other JSON here.
-    this.load.json('questions', 'data/questions.json');
+    // Load the game data. Later we add sprites and audio here too.
+    this.load.json('echoes', 'data/echoes.json');
+    this.load.json('enemies', 'data/enemies.json');
+    this.load.json('quiz', 'data/quiz_questions.json');
+    this.load.json('stages', 'data/stages.json');
   }
 
   create() {

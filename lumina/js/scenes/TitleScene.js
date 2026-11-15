@@ -31,9 +31,9 @@ export default class TitleScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    // Later: tapping will go to the WorldMapScene.
+    // For now tapping goes straight to Stage 1-1. Later it will go to the WorldMapScene.
     this.input.once('pointerdown', () => {
-      hint.setText('World map coming soon');
+      this.scene.start('BattleScene', { stageId: '1-1' });
     });
   }
 }

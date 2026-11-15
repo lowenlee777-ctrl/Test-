@@ -1,0 +1,18 @@
+{
+  "_units": "laneWidth = pixels. spawns: enemy id from enemies.json, firstAt = seconds after the battle starts, every = seconds between spawns, count = how many (-1 = keep coming forever). Draft numbers: tune by playtesting.",
+  "stages": [
+    {
+      "id": "1-1",
+      "chapter": "frozen-harbor",
+      "name": "Harbor Gate",
+      "type": "standard",
+      "laneWidth": 2400,
+      "arkHp": 1500,
+      "spireHp": 2000,
+      "spawns": [
+        { "enemy": "rust-drone", "firstAt": 3, "every": 12, "count": -1 },
+        { "enemy": "frost-mutant", "firstAt": 15, "every": 18, "count": -1 }
+      ]
+    }
+  ]
+}

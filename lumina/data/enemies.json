@@ -1,0 +1,33 @@
+{
+  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). Draft numbers: tune by playtesting.",
+  "enemies": [
+    {
+      "id": "rust-drone",
+      "name": "Rust Drone",
+      "trait": "MECH",
+      "description": "A slow walking drone left behind by the Entropy Engine. High HP.",
+      "hp": 250,
+      "atk": 15,
+      "atkSpeed": 1.2,
+      "range": 60,
+      "moveSpeed": 30,
+      "knockbacks": 2,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "frost-mutant",
+      "name": "Frost Mutant",
+      "trait": "MUTANT",
+      "description": "A twisted creature from the frozen harbor. Fast, and heals over time.",
+      "hp": 180,
+      "atk": 25,
+      "atkSpeed": 1.0,
+      "range": 60,
+      "moveSpeed": 55,
+      "knockbacks": 2,
+      "attackType": "single",
+      "regen": 5
+    }
+  ]
+}

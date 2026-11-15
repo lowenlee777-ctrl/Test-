@@ -1,0 +1,230 @@
+{
+  "_format": "One entry per question. answer = index (0-3) of the correct choice. Matches the quiz_questions table planned for Supabase.",
+  "questions": [
+    {
+      "id": "fh-easy-001",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "easy",
+      "question": "What is water called when it freezes?",
+      "choices": [
+        "Steam",
+        "Ice",
+        "Mist",
+        "Snow"
+      ],
+      "answer": 1,
+      "explanation": "When water gets very cold and freezes, it becomes ice."
+    },
+    {
+      "id": "fh-easy-002",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "easy",
+      "question": "What happens to a puddle of water when the Sun heats it for a long time?",
+      "choices": [
+        "It freezes",
+        "It evaporates",
+        "It turns to mud",
+        "It grows bigger"
+      ],
+      "answer": 1,
+      "explanation": "The Sun's heat turns the water into water vapor that rises into the air. This is called evaporation."
+    },
+    {
+      "id": "fh-easy-003",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "easy",
+      "question": "What are the three main states of matter?",
+      "choices": [
+        "Hot, cold, and warm",
+        "Solid, liquid, and gas",
+        "Hard, soft, and wet",
+        "Air, water, and earth"
+      ],
+      "answer": 1,
+      "explanation": "Matter exists as a solid (fixed shape), liquid (flows), or gas (fills its container)."
+    },
+    {
+      "id": "fh-easy-004",
+      "chapter": "frozen-harbor",
+      "topic": "heat",
+      "difficulty": "easy",
+      "question": "What gives Earth most of its light and heat?",
+      "choices": [
+        "The Moon",
+        "Fire",
+        "The Stars",
+        "The Sun"
+      ],
+      "answer": 3,
+      "explanation": "The Sun gives Earth almost all of its light and heat energy."
+    },
+    {
+      "id": "fh-easy-005",
+      "chapter": "frozen-harbor",
+      "topic": "water-cycle",
+      "difficulty": "easy",
+      "question": "What do we call water falling from clouds?",
+      "choices": [
+        "Snow",
+        "Rain",
+        "Hail",
+        "Fog"
+      ],
+      "answer": 1,
+      "explanation": "Rain is liquid water that falls from clouds when water droplets join together and become heavy."
+    },
+    {
+      "id": "fh-normal-001",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "normal",
+      "question": "What is the name of the process in which liquid water changes into water vapor?",
+      "choices": [
+        "Condensation",
+        "Precipitation",
+        "Evaporation",
+        "Sublimation"
+      ],
+      "answer": 2,
+      "explanation": "Evaporation is when liquid water is heated and turns into water vapor (gas)."
+    },
+    {
+      "id": "fh-normal-002",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "normal",
+      "question": "What is the name of the process in which a solid changes directly into a gas?",
+      "choices": [
+        "Evaporation",
+        "Condensation",
+        "Melting",
+        "Sublimation"
+      ],
+      "answer": 3,
+      "explanation": "Sublimation is when a solid skips the liquid stage and turns straight into a gas. Dry ice does this."
+    },
+    {
+      "id": "fh-normal-003",
+      "chapter": "frozen-harbor",
+      "topic": "heat",
+      "difficulty": "normal",
+      "question": "What is the main source of energy for Earth's weather?",
+      "choices": [
+        "The Moon",
+        "Wind",
+        "The Sun",
+        "Ocean currents"
+      ],
+      "answer": 2,
+      "explanation": "The Sun heats Earth's surface unevenly, which drives the air movement and water cycle that create weather."
+    },
+    {
+      "id": "fh-normal-004",
+      "chapter": "frozen-harbor",
+      "topic": "energy",
+      "difficulty": "normal",
+      "question": "What type of energy does a moving object possess?",
+      "choices": [
+        "Potential energy",
+        "Kinetic energy",
+        "Chemical energy",
+        "Thermal energy"
+      ],
+      "answer": 1,
+      "explanation": "Kinetic energy is the energy of motion. Any object that is moving has kinetic energy."
+    },
+    {
+      "id": "fh-normal-005",
+      "chapter": "frozen-harbor",
+      "topic": "energy",
+      "difficulty": "normal",
+      "question": "What type of energy is stored in food?",
+      "choices": [
+        "Kinetic energy",
+        "Solar energy",
+        "Chemical energy",
+        "Nuclear energy"
+      ],
+      "answer": 2,
+      "explanation": "Food stores chemical energy in the bonds between its molecules. Your body releases that energy during digestion."
+    },
+    {
+      "id": "fh-hard-001",
+      "chapter": "frozen-harbor",
+      "topic": "states-of-matter",
+      "difficulty": "hard",
+      "question": "What is the difference between a physical change and a chemical change?",
+      "choices": [
+        "A physical change involves heat; a chemical change does not",
+        "A physical change does not create a new substance; a chemical change does",
+        "A physical change is permanent; a chemical change is reversible",
+        "A physical change involves gases; a chemical change involves solids"
+      ],
+      "answer": 1,
+      "explanation": "In a physical change (like cutting or melting) no new substance is formed. In a chemical change (like burning) a new substance is produced."
+    },
+    {
+      "id": "fh-hard-002",
+      "chapter": "frozen-harbor",
+      "topic": "heat",
+      "difficulty": "hard",
+      "question": "What happens to the particles of a substance when its temperature increases?",
+      "choices": [
+        "They slow down and move closer together",
+        "They disappear and reform as a gas",
+        "They generally move faster and have greater average kinetic energy",
+        "They change their chemical structure"
+      ],
+      "answer": 2,
+      "explanation": "Temperature is a measure of average kinetic energy. As temperature rises, particles move faster and collide more often."
+    },
+    {
+      "id": "fh-hard-003",
+      "chapter": "frozen-harbor",
+      "topic": "matter",
+      "difficulty": "hard",
+      "question": "What is the law of conservation of mass?",
+      "choices": [
+        "Energy is neither created nor destroyed in any reaction",
+        "Mass is neither created nor destroyed in a closed system during a chemical reaction",
+        "The total volume of reactants equals the volume of products",
+        "Chemical reactions always release energy into the environment"
+      ],
+      "answer": 1,
+      "explanation": "The law of conservation of mass states that the total mass of reactants equals the total mass of products in a chemical reaction."
+    },
+    {
+      "id": "fh-hard-004",
+      "chapter": "frozen-harbor",
+      "topic": "heat",
+      "difficulty": "hard",
+      "question": "What is the greenhouse effect, and how does it affect Earth's temperature?",
+      "choices": [
+        "Plants in greenhouses produce extra heat that warms the planet",
+        "The Sun's light passes through glass-like clouds and heats the ground",
+        "Atmospheric gases absorb and re-emit infrared radiation, warming Earth's surface and lower atmosphere",
+        "Ozone in the atmosphere blocks cold air from entering from space"
+      ],
+      "answer": 2,
+      "explanation": "Greenhouse gases like CO₂ and water vapor trap heat by absorbing infrared radiation and re-emitting it back toward Earth, keeping the planet warm enough to support life."
+    },
+    {
+      "id": "fh-hard-005",
+      "chapter": "frozen-harbor",
+      "topic": "matter",
+      "difficulty": "hard",
+      "question": "What is the difference between an element and a compound?",
+      "choices": [
+        "An element is a liquid; a compound is a solid",
+        "An element is natural; a compound is man-made",
+        "An element contains one type of atom; a compound contains two or more elements chemically bonded",
+        "An element has fewer atoms than a compound"
+      ],
+      "answer": 2,
+      "explanation": "An element (like gold or oxygen) is made of only one kind of atom. A compound (like water or salt) is made of two or more elements chemically bonded together."
+    }
+  ]
+}

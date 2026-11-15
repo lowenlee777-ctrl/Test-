@@ -48,7 +48,7 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 | `TitleScene` | Title screen, save check | Started (placeholder) |
 | `WorldMapScene` | Chapters, stage select, stars, enemy scouting | Not started |
 | `DeckScene` | Roster, deck slots, Bonds, Deck Power | Not started |
-| `BattleScene` | Lane, bases, units, combat, P Cannon | Not started |
+| `BattleScene` | Lane, bases, units, combat, P Cannon | Basics working (no P Cannon) |
 | `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Not started |
 | `SummonScene` | Genesis Pod reveal sequence | Not started |
 | `GrowthScene` | Level, Ascension, Skill, Memory Files, Ark Research | Not started |
@@ -75,15 +75,23 @@ Science game project/
     ├── style.css              ← page styles and HTML overlay menus
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
+    │   ├── battle/
+    │   │   ├── Base.js        ← Ark / Spire (HP only)
+    │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE
     │   └── scenes/
     │       ├── BootScene.js   ← loading
-    │       └── TitleScene.js  ← title screen
+    │       ├── TitleScene.js  ← title screen (tap → Stage 1-1)
+    │       └── BattleScene.js ← lane battle
     ├── data/
-    │   └── questions.json     ← science quiz questions
+    │   ├── stages.json         ← stage HP values and enemy spawn schedule
+    │   ├── echoes.json         ← Echo stats (player units)
+    │   ├── enemies.json        ← Nullborn enemy stats and traits
+    │   ├── quiz_questions.json ← quiz refill questions (new format, used by the game)
+    │   └── questions.json      ← old question bank (old island format, not loaded)
     └── assets/                ← sprites, atlases, audio
 ```
 
-`data/questions.json` still uses the old island/element format. It must be converted to the quiz format in GAME_DESIGN.md §5/§12 (`difficulty`: easy/normal/hard, `topic`, `chapter`) before the quiz refill uses it.
+`questions.json` is kept as a source of more questions. Convert questions from it into `quiz_questions.json` (`chapter`, `topic`, `difficulty`: easy/normal/hard) when a chapter needs them.
 
 ---
 
@@ -92,11 +100,20 @@ Science game project/
 ### Done
 - Game design rewritten as **LAST SIGNAL** in `GAME_DESIGN.md`.
 - Phaser 3 added: `index.html` → `js/game.js` → `BootScene` → `TitleScene` (placeholder title screen).
+- First data files (draft numbers), loaded in `BootScene`:
+  - `echoes.json`: Scrap Sentinel (Wall), Volt Boxer (Striker, bonus vs `MECH`), Lens (Ranger).
+  - `enemies.json`: Rust Drone (`MECH`), Frost Mutant (`MUTANT`, regenerates).
+  - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
+
+- `BattleScene` basics (Stage 1-1 in `stages.json`):
+  - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
+  - Units are placeholder boxes with a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
+  - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
+  - Enemies spawn on the timer from `stages.json`. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
+  - **Temporary:** keys 1/2/3 spawn Echoes for free, and the end message is a simple overlay.
 
 ### Next Up
-- Write the first JSON data files (Echoes, enemies, one stage).
-- Build `BattleScene` basics: lane, Ark and Spire with HP, one unit walking.
-- Build `BattleUIScene`: energy bar and quiz refill.
-- Convert `questions.json` to the new quiz format.
+- Build `BattleUIScene`: energy bar, unit cards with cooldowns, quiz refill (replaces the 1/2/3 test keys).
+- Proper win / lose screens.
 
 > **Update this section every time we finish something.**

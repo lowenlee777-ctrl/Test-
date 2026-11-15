@@ -1,0 +1,56 @@
+{
+  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting.",
+  "echoes": [
+    {
+      "id": "scrap-sentinel",
+      "name": "Scrap Sentinel",
+      "role": "wall",
+      "rarity": "common",
+      "description": "A rebuilt security robot. Cheap, tough and slow.",
+      "hp": 600,
+      "atk": 8,
+      "atkSpeed": 1.5,
+      "range": 60,
+      "moveSpeed": 30,
+      "knockbacks": 3,
+      "attackType": "single",
+      "cost": 50,
+      "cooldown": 3,
+      "traitBonus": null
+    },
+    {
+      "id": "volt-boxer",
+      "name": "Volt Boxer",
+      "role": "striker",
+      "rarity": "rare",
+      "description": "An electrically charged athlete. Shock punches wreck machines.",
+      "hp": 300,
+      "atk": 40,
+      "atkSpeed": 1.0,
+      "range": 70,
+      "moveSpeed": 45,
+      "knockbacks": 3,
+      "attackType": "single",
+      "cost": 100,
+      "cooldown": 6,
+      "traitBonus": { "trait": "MECH", "damage": 1.5 }
+    },
+    {
+      "id": "lens",
+      "name": "Lens",
+      "role": "ranger",
+      "rarity": "rare",
+      "description": "A sniper made of optical fiber. Fragile, but hits from far behind the wall.",
+      "hp": 150,
+      "atk": 35,
+      "atkSpeed": 2.0,
+      "range": 300,
+      "moveSpeed": 35,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 150,
+      "cooldown": 8,
+      "traitBonus": null
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
+import BattleScene from './scenes/BattleScene.js';
 
 const config = {
   // WebGL is needed for the glow/bloom effects in the summon scene.
@@ -20,7 +21,10 @@ const config = {
   },
 
   // The first scene in this list starts automatically.
-  scene: [BootScene, TitleScene],
+  scene: [BootScene, TitleScene, BattleScene],
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+
+// Handy for testing: type "game" in the browser console to inspect the running game.
+window.game = game;
