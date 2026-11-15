@@ -1,5 +1,5 @@
 {
-  "_units": "laneWidth = pixels. spawns: enemy id from enemies.json, firstAt = seconds after the battle starts, every = seconds between spawns, count = how many (-1 = keep coming forever). Draft numbers: tune by playtesting.",
+  "_units": "laneWidth = pixels. spawns: enemy id from enemies.json, firstAt = seconds after the battle starts, every = seconds between spawns, count = how many (-1 = keep coming forever). challenge = the 3rd star (type 'time': clear within 'seconds'). rewards = shown on a win, lossRewards = consolation on a loss (not saved until Supabase is added). Draft numbers: tune by playtesting.",
   "stages": [
     {
       "id": "1-1",
@@ -12,7 +12,10 @@
       "spawns": [
         { "enemy": "rust-drone", "firstAt": 3, "every": 12, "count": -1 },
         { "enemy": "frost-mutant", "firstAt": 15, "every": 18, "count": -1 }
-      ]
+      ],
+      "challenge": { "type": "time", "seconds": 120, "text": "Clear in under 2:00" },
+      "rewards": { "signalShards": 30, "dataCores": 20, "echoXp": 40 },
+      "lossRewards": { "dataCores": 5 }
     }
   ]
 }

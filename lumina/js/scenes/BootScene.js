@@ -22,6 +22,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.json('enemies', 'data/enemies.json');
     this.load.json('quiz', 'data/quiz_questions.json');
     this.load.json('stages', 'data/stages.json');
+    this.load.json('battle', 'data/battle.json');
   }
 
   create() {

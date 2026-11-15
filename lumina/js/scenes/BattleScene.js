@@ -2,9 +2,10 @@
 // The Ark (player) is on the left, the Spire (enemy) on the right.
 // Enemies spawn from the Spire on a schedule from stages.json.
 //
-// TEMPORARY test controls (until BattleUIScene adds energy and unit cards):
-//   keys 1, 2, 3 → spawn an Echo for free
-//   drag the mouse / finger → scroll the lane
+// This scene holds the battle state: units, bases, ENERGY and card cooldowns.
+// BattleUIScene runs on top of it and shows the energy bar, unit cards and quiz.
+//
+// Controls: tap a unit card (or press 1, 2, 3) to deploy · drag to scroll the lane
 
 import Base from '../battle/Base.js';
 import Unit from '../battle/Unit.js';
@@ -24,11 +25,32 @@ export default class BattleScene extends Phaser.Scene {
     this.stage = this.cache.json.get('stages').stages.find((s) => s.id === stageId);
     this.echoes = this.cache.json.get('echoes').echoes;
     this.enemies = this.cache.json.get('enemies').enemies;
+    this.traits = this.cache.json.get('enemies').traits;
+
+    // Numbers for the result screen. BattleUIScene adds the quiz numbers.
+    this.stats = {
+      time: 0,               // battle seconds (slower while the quiz is open)
+      enemiesDefeated: 0,
+      echoesDeployed: 0,
+      quizAnswered: 0,
+      quizCorrect: 0,
+      quizEnergy: 0,
+    };
+    this.enemiesSeen = new Set(); // enemy ids that spawned, for the loss tips
 
     this.playerUnits = [];
     this.enemyUnits = [];
     this.over = false;
-    this.speed = 1;
+    this.setSpeed(1);
+
+    // ENERGY: the in-stage money. Starts small; refilled only by the quiz.
+    const rules = this.cache.json.get('battle');
+    this.energy = rules.startEnergy;
+    this.maxEnergy = rules.maxEnergy;
+
+    // Seconds left before each Echo card can be used again (0 = ready).
+    this.cooldowns = {};
+    this.echoes.forEach((echo) => { this.cooldowns[echo.id] = 0; });
 
     const laneWidth = this.stage.laneWidth;
 
@@ -55,17 +77,42 @@ export default class BattleScene extends Phaser.Scene {
     // ----- Text that stays on screen (scrollFactor 0 = ignores the camera) -----
     this.add.text(20, 16, `Stage ${this.stage.id} — ${this.stage.name}`, { ...TEXT_STYLE, fontSize: '22px' })
       .setScrollFactor(0);
-    const help = this.echoes.map((echo, i) => `${i + 1}: ${echo.name}`).join('   ');
-    this.add.text(20, 48, `TEST: ${help}   ·   drag to scroll`, { ...TEXT_STYLE, fontSize: '16px', color: '#8a94a6' })
-      .setScrollFactor(0);
 
-    // ----- TEMPORARY: number keys spawn Echoes -----
+    // ----- Keyboard shortcut: number keys deploy the matching card -----
     this.input.keyboard.on('keydown', (event) => {
       const index = Number(event.key) - 1;
       if (index >= 0 && index < this.echoes.length) {
-        this.spawnEcho(this.echoes[index].id);
+        this.deployEcho(this.echoes[index].id);
       }
     });
+
+    // ----- Start the HUD on top of this scene -----
+    this.scene.launch('BattleUIScene');
+  }
+
+  // Can this Echo be deployed right now? Returns a reason, or 'ok'.
+  canDeploy(id) {
+    const stats = this.echoes.find((echo) => echo.id === id);
+    if (this.over) return 'over';
+    if (this.cooldowns[id] > 0) return 'cooldown';
+    if (this.energy < stats.cost) return 'energy';
+    if (this.fieldIsFull()) return 'full';
+    return 'ok';
+  }
+
+  // Pay the energy cost, start the cooldown and spawn the Echo.
+  deployEcho(id) {
+    if (this.canDeploy(id) !== 'ok') return false;
+    const stats = this.echoes.find((echo) => echo.id === id);
+    this.energy -= stats.cost;
+    this.cooldowns[id] = stats.cooldown;
+    this.spawnEcho(id);
+    this.stats.echoesDeployed += 1;
+    return true;
+  }
+
+  addEnergy(amount) {
+    this.energy = Math.min(this.maxEnergy, this.energy + amount);
   }
 
   // Spawn one enemy type on a timer: first after "firstAt" seconds, then every "every" seconds.
@@ -97,6 +144,7 @@ export default class BattleScene extends Phaser.Scene {
     const stats = this.enemies.find((enemy) => enemy.id === id);
     const x = this.spire.x - this.spire.halfWidth;
     this.enemyUnits.push(new Unit(this, stats, 'enemy', x, GROUND_Y));
+    this.enemiesSeen.add(id);
   }
 
   // Battle speed: 1 = normal, 2 = double speed, 0.5 = half speed (used by the quiz later).
@@ -132,6 +180,12 @@ export default class BattleScene extends Phaser.Scene {
   update(time, delta) {
     if (this.over) return;
     const dt = (delta / 1000) * this.speed;  // seconds this frame, scaled by battle speed
+    this.stats.time += dt;
+
+    // Count down card cooldowns (they slow down too when the battle is slowed).
+    for (const id in this.cooldowns) {
+      this.cooldowns[id] = Math.max(0, this.cooldowns[id] - dt);
+    }
 
     for (const unit of [...this.playerUnits, ...this.enemyUnits]) {
       const { target, distance } = this.findTarget(unit);
@@ -140,7 +194,9 @@ export default class BattleScene extends Phaser.Scene {
 
     // Forget units that died this frame (their fade-out keeps playing on its own).
     this.playerUnits = this.playerUnits.filter((unit) => unit.isAlive());
+    const enemiesBefore = this.enemyUnits.length;
     this.enemyUnits = this.enemyUnits.filter((unit) => unit.isAlive());
+    this.stats.enemiesDefeated += enemiesBefore - this.enemyUnits.length;
 
     this.ark.update(dt);
     this.spire.update(dt);
@@ -149,21 +205,61 @@ export default class BattleScene extends Phaser.Scene {
     else if (!this.ark.isAlive()) this.endBattle(false);
   }
 
-  // TEMPORARY simple result message. Proper win/lose screens come in a later step.
   endBattle(won) {
     this.over = true;
-    this.time.removeAllEvents(); // stop enemy spawns
+    this.time.removeAllEvents();          // stop enemy spawns
+    this.scene.stop('BattleUIScene');     // hide the HUD (and close the quiz if it was open)
+    this.setSpeed(1);                     // let death fade-outs finish at normal speed
+    this.energy = 0;                      // ENERGY never carries over between stages
 
-    const { width, height } = this.scale;
-    this.add.rectangle(width / 2, height / 2, width, height, 0x000000, 0.6).setScrollFactor(0).setDepth(1000);
-    this.add.text(width / 2, height / 2 - 30, won ? 'STAGE CLEAR' : 'ARK DESTROYED', {
-      ...TEXT_STYLE,
-      fontSize: '64px',
-      color: won ? '#4fd1ff' : '#ff5a5a',
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
-    this.add.text(width / 2, height / 2 + 40, 'Tap to return to the title', { ...TEXT_STYLE, fontSize: '22px' })
-      .setOrigin(0.5).setScrollFactor(0).setDepth(1001);
+    // Show the result screen on top of the (now frozen) battle.
+    this.scene.launch('ResultScene', this.buildResult(won));
+  }
 
-    this.input.once('pointerdown', () => this.scene.start('TitleScene'));
+  // Everything the result screen needs: stars, stats, and rewards (win) or tips (loss).
+  buildResult(won) {
+    const challenge = this.stage.challenge;
+    const challengeMet = challenge.type === 'time' && this.stats.time <= challenge.seconds;
+
+    // Star rating (GAME_DESIGN.md §4). No stars at all on a loss.
+    const stars = [
+      { label: 'Clear the stage', earned: won },
+      { label: 'Ark above 50% HP', earned: won && this.ark.hp > this.ark.maxHp / 2 },
+      { label: challenge.text, earned: won && challengeMet },
+    ];
+
+    return {
+      stageId: this.stage.id,
+      stageName: this.stage.name,
+      won,
+      stars,
+      stats: { ...this.stats },
+      rewards: won ? this.stage.rewards : this.stage.lossRewards,
+      tips: won ? [] : this.buildTips(),
+    };
+  }
+
+  // After a loss: point at enemy traits that no Echo in the deck counters.
+  buildTips() {
+    const tips = [];
+    const traitsSeen = new Set(
+      [...this.enemiesSeen].map((id) => this.enemies.find((enemy) => enemy.id === id).trait),
+    );
+
+    for (const trait of traitsSeen) {
+      const countered = this.echoes.some((echo) => echo.traitBonus && echo.traitBonus.trait === trait);
+      if (!countered && this.traits[trait]) {
+        tips.push(`${trait}: ${this.traits[trait].tip}`);
+      }
+    }
+
+    const { quizAnswered, quizCorrect } = this.stats;
+    if (quizAnswered >= 3 && quizCorrect / quizAnswered < 0.5) {
+      tips.push('QUIZ: A wrong answer locks the button for 5 s. When the front line is in trouble, an Easy question is the safer pick.');
+    }
+    if (this.stats.echoesDeployed < 5) {
+      tips.push('DEPLOY: Use energy as soon as you have it. Cheap Walls buy time for your Strikers and Rangers.');
+    }
+    return tips.slice(0, 3);
   }
 }

@@ -49,7 +49,8 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 | `WorldMapScene` | Chapters, stage select, stars, enemy scouting | Not started |
 | `DeckScene` | Roster, deck slots, Bonds, Deck Power | Not started |
 | `BattleScene` | Lane, bases, units, combat, P Cannon | Basics working (no P Cannon) |
-| `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Not started |
+| `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Working (no Reactor Upgrade yet) |
+| `ResultScene` | Win / lose screen: stars, stats, rewards or tips (extra, not in the GAME_DESIGN scene map) | Working (rewards not saved) |
 | `SummonScene` | Genesis Pod reveal sequence | Not started |
 | `GrowthScene` | Level, Ascension, Skill, Memory Files, Ark Research | Not started |
 
@@ -81,8 +82,11 @@ Science game project/
     │   └── scenes/
     │       ├── BootScene.js   ← loading
     │       ├── TitleScene.js  ← title screen (tap → Stage 1-1)
-    │       └── BattleScene.js ← lane battle
+    │       ├── BattleScene.js ← lane battle + battle state (energy, cooldowns)
+    │       ├── BattleUIScene.js ← HUD: energy bar, unit cards, quiz
+    │       └── ResultScene.js ← win / lose screen
     ├── data/
+    │   ├── battle.json         ← energy and quiz rules (rewards, timer, lockout, streak)
     │   ├── stages.json         ← stage HP values and enemy spawn schedule
     │   ├── echoes.json         ← Echo stats (player units)
     │   ├── enemies.json        ← Nullborn enemy stats and traits
@@ -110,10 +114,20 @@ Science game project/
   - Units are placeholder boxes with a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - Enemies spawn on the timer from `stages.json`. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
-  - **Temporary:** keys 1/2/3 spawn Echoes for free, and the end message is a simple overlay.
+- `BattleUIScene` (rules in `battle.json`):
+  - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
+  - One card per Echo: tap it (or press 1/2/3) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
+  - Quiz: pick Easy/Normal/Hard (+50/+100/+200), then answer within 10 s (real time). The battle runs at half speed while the quiz is open. 3 correct in a row gives +20% until a miss. A wrong answer or timeout shows the explanation for 2 s and locks the button for 5 s. Questions come from the stage's chapter and never repeat within a stage.
+
+- `ResultScene` (launched by `BattleScene.endBattle()` over the frozen battle):
+  - Stars: clear · Ark above 50% HP · stage challenge (`challenge` in `stages.json`, now "clear in under 2:00"). Earned stars pop in one by one.
+  - Stats: time, enemies defeated, Echoes deployed, quiz correct/answered and energy earned.
+  - Win shows `rewards` and a loss shows `lossRewards`. These are display only and not saved until Supabase.
+  - A loss shows up to 3 tips: enemy traits no deck Echo counters (`traits` in `enemies.json`), low quiz accuracy, too few deploys.
+  - Retry restarts the stage, and Title goes back to the title screen.
 
 ### Next Up
-- Build `BattleUIScene`: energy bar, unit cards with cooldowns, quiz refill (replaces the 1/2/3 test keys).
-- Proper win / lose screens.
+- More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").
+- Later: Reactor Upgrade (spend energy to raise max energy and quiz rewards).
 
 > **Update this section every time we finish something.**

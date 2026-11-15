@@ -1,0 +1,15 @@
+{
+  "_units": "Energy rules and quiz refill rules (GAME_DESIGN.md §5). Times are in seconds. Draft numbers: tune by playtesting.",
+  "startEnergy": 100,
+  "maxEnergy": 500,
+  "quiz": {
+    "timeLimit": 10,
+    "lockout": 5,
+    "battleSpeedWhileOpen": 0.5,
+    "rewards": { "easy": 50, "normal": 100, "hard": 200 },
+    "streakNeeded": 3,
+    "streakBonus": 0.2,
+    "correctShowTime": 0.8,
+    "explanationShowTime": 2
+  }
+}

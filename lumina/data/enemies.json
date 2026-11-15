@@ -1,5 +1,15 @@
 {
-  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). Draft numbers: tune by playtesting.",
+  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). traits = what counters each trait, and the tip shown after a loss. Draft numbers: tune by playtesting.",
+  "traits": {
+    "MECH": {
+      "counter": "Shock",
+      "tip": "MECH enemies have high HP. Bring an Echo with Shock damage, like Volt Boxer."
+    },
+    "MUTANT": {
+      "counter": "Burn",
+      "tip": "MUTANT enemies heal over time. Burn damage stops the healing; until you have it, hit them hard and fast so they can't recover."
+    }
+  },
   "enemies": [
     {
       "id": "rust-drone",
