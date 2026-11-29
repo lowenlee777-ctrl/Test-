@@ -77,7 +77,8 @@ Science game project/
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
     │   ├── art/
-    │   │   └── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
+    │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
+    │   │   └── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
     │   ├── battle/
     │   │   ├── Base.js        ← Ark / Spire (HP only)
     │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE
@@ -108,14 +109,14 @@ Science game project/
 - Phaser 3 added: `index.html` → `js/game.js` → `BootScene` → `TitleScene` (placeholder title screen).
 - First data files (draft numbers), loaded in `BootScene`:
   - `echoes.json`: 18 Echoes. The first 3 were Scrap Sentinel, Volt Boxer and Lens. 15 more were added from the Echo concept roster: Pebble, Gel Guard, Ferra, Kit Ampere, Torch Rhee, Sable Mach, Parabola, Prism, Doppler, Thermite Maru, Aurora, Medic Osmo, Catalyst, Tectonic, Wren Halley (Ancient). Each has a `skill` (text only, not in the battle code yet).
-  - `enemies.json`: Rust Drone (`MECH`), Frost Mutant (`MUTANT`, regenerates).
+  - `enemies.json`: 10 Nullborn. `MECH`: Rust Drone, Scrap Hound, Siege Walker. `MUTANT` (regenerates): Frost Mutant, Rot Crawler, Brine Brute. `VOID`: Static Wisp, Null Shade. `AERIAL`: Gull Drone, Snow Moth. All 10 spawn in Stage 1-1.
   - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
-  - Echoes are drawn with their picture from `js/art/echoArt.js`; enemies are still placeholder boxes. All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
+  - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
-  - Enemies spawn on the timer from `stages.json`. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
+  - Enemies spawn on the timer from `stages.json`. Stage 1-1: Rust Drone and Frost Mutant keep coming; the 8 newer enemies arrive one type at a time from 0:25 (limited counts), ending with one Siege Walker at 1:40. Draft timing, not playtested. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
 - `BattleUIScene` (rules in `battle.json`):
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
   - Cards come from `deck` in `battle.json` (temporary: all 18 Echoes until `DeckScene`, which will limit it to 8). Two rows of 9 small cards with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–9 / Q–O) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
@@ -129,7 +130,9 @@ Science game project/
   - Retry restarts the stage, and Title goes back to the title screen.
 
 ### Next Up
-- Echo skills, `area` attacks, healing and `AERIAL`/`VOID` enemies (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
+- Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.
+- `VOID` (ignores first knockback) and `AERIAL` (melee can't hit, should fly higher) behavior.
+- Echo skills, `area` attacks and healing (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
 - More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").
 - Later: Reactor Upgrade (spend energy to raise max energy and quiz rewards).
 

@@ -11,7 +11,15 @@
       "spireHp": 2000,
       "spawns": [
         { "enemy": "rust-drone", "firstAt": 3, "every": 12, "count": -1 },
-        { "enemy": "frost-mutant", "firstAt": 15, "every": 18, "count": -1 }
+        { "enemy": "frost-mutant", "firstAt": 15, "every": 18, "count": -1 },
+        { "enemy": "scrap-hound", "firstAt": 25, "every": 20, "count": 4 },
+        { "enemy": "rot-crawler", "firstAt": 35, "every": 30, "count": 3 },
+        { "enemy": "gull-drone", "firstAt": 45, "every": 25, "count": 3 },
+        { "enemy": "static-wisp", "firstAt": 55, "every": 30, "count": 2 },
+        { "enemy": "snow-moth", "firstAt": 65, "every": 30, "count": 2 },
+        { "enemy": "brine-brute", "firstAt": 75, "every": 40, "count": 2 },
+        { "enemy": "null-shade", "firstAt": 85, "every": 30, "count": 2 },
+        { "enemy": "siege-walker", "firstAt": 100, "every": 0, "count": 1 }
       ],
       "challenge": { "type": "time", "seconds": 120, "text": "Clear in under 2:00" },
       "rewards": { "signalShards": 30, "dataCores": 20, "echoXp": 40 },

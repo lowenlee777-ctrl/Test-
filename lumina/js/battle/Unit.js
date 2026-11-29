@@ -1,6 +1,6 @@
 // Unit — one fighter on the lane: an Echo (player) or a Nullborn (enemy).
 // Its stats come from echoes.json or enemies.json.
-// Echoes are drawn with their picture, enemies as a colored box, both with a name and an HP bar.
+// Echoes and enemies are drawn with their picture (or a colored box if they have none), with a name and an HP bar.
 //
 // A unit is always in one of four states (a "state machine"):
 //   WALK      → moves forward until an enemy is in range
@@ -41,9 +41,10 @@ export default class Unit {
     // Small random height so units standing in the same spot don't hide each other.
     const y = groundY - HEIGHT / 2 + Phaser.Math.Between(-10, 10);
     this.color = side === 'player' ? 0x4fd1ff : 0xff5a5a;
-    // Echoes with a drawing (js/art/echoArt.js) show their picture. Everyone else is a colored box.
-    const textureKey = `echo-${stats.id}`;
-    this.hasArt = side === 'player' && scene.textures.exists(textureKey);
+    // Units with a drawing show their picture: Echoes from js/art/echoArt.js ("echo-<id>"),
+    // enemies from js/art/enemyArt.js ("enemy-<id>"). A unit without a drawing is a colored box.
+    const textureKey = side === 'player' ? `echo-${stats.id}` : `enemy-${stats.id}`;
+    this.hasArt = scene.textures.exists(textureKey);
     if (this.hasArt) {
       this.body = scene.add.image(x, y + 1, textureKey).setDisplaySize(64, 64);
     } else {

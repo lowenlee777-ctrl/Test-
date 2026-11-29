@@ -1,6 +1,7 @@
 // BootScene — loads files before the game starts and shows a loading bar.
 
 import { echoSvg } from '../art/echoArt.js';
+import { enemySvg } from '../art/enemyArt.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -36,6 +37,16 @@ export default class BootScene extends Phaser.Scene {
         if (!svg) continue;
         const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         this.load.svg(`echo-${echo.id}`, url, { width: 240, height: 240 });
+      }
+    });
+
+    // Same for the enemies (js/art/enemyArt.js). Texture names: "enemy-rust-drone", ...
+    this.load.once('filecomplete-json-enemies', (key, type, data) => {
+      for (const enemy of data.enemies) {
+        const svg = enemySvg(enemy.id);
+        if (!svg) continue;
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        this.load.svg(`enemy-${enemy.id}`, url, { width: 240, height: 240 });
       }
     });
   }

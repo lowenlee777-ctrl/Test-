@@ -1,5 +1,5 @@
 {
-  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). traits = what counters each trait, and the tip shown after a loss. Draft numbers: tune by playtesting.",
+  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). traits = what counters each trait, and the tip shown after a loss. Draft numbers: tune by playtesting. VOID's 'ignores the first knockback' and AERIAL's 'melee cannot hit' are not in the battle code yet.",
   "traits": {
     "MECH": {
       "counter": "Shock",
@@ -8,6 +8,14 @@
     "MUTANT": {
       "counter": "Burn",
       "tip": "MUTANT enemies heal over time. Burn damage stops the healing; until you have it, hit them hard and fast so they can't recover."
+    },
+    "VOID": {
+      "counter": "Light",
+      "tip": "VOID enemies shrug off the first knockback. Bring an Echo with Light damage, like Prism or Aurora."
+    },
+    "AERIAL": {
+      "counter": "Rangers and Blasters",
+      "tip": "AERIAL enemies fly over melee Echoes. Bring Rangers like Parabola or Doppler."
     }
   },
   "enemies": [
@@ -38,6 +46,118 @@
       "knockbacks": 2,
       "attackType": "single",
       "regen": 5
+    },
+    {
+      "id": "scrap-hound",
+      "name": "Scrap Hound",
+      "trait": "MECH",
+      "description": "A dog-shaped scout machine. Weak, but fast and cheap to send in packs.",
+      "hp": 120,
+      "atk": 10,
+      "atkSpeed": 0.8,
+      "range": 50,
+      "moveSpeed": 70,
+      "knockbacks": 1,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "siege-walker",
+      "name": "Siege Walker",
+      "trait": "MECH",
+      "description": "A two-legged war machine with a harbor cannon. Very slow, very tough.",
+      "hp": 900,
+      "atk": 50,
+      "atkSpeed": 2.5,
+      "range": 90,
+      "moveSpeed": 18,
+      "knockbacks": 3,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "rot-crawler",
+      "name": "Rot Crawler",
+      "trait": "MUTANT",
+      "description": "A swollen slug that oozes across the ice. It heals quickly if left alone.",
+      "hp": 300,
+      "atk": 12,
+      "atkSpeed": 1.4,
+      "range": 50,
+      "moveSpeed": 25,
+      "knockbacks": 2,
+      "attackType": "single",
+      "regen": 8
+    },
+    {
+      "id": "brine-brute",
+      "name": "Brine Brute",
+      "trait": "MUTANT",
+      "description": "A crab-like giant grown from harbor water and barnacles. Hits hard with one huge claw.",
+      "hp": 700,
+      "atk": 60,
+      "atkSpeed": 2.0,
+      "range": 70,
+      "moveSpeed": 32,
+      "knockbacks": 3,
+      "attackType": "single",
+      "regen": 10
+    },
+    {
+      "id": "static-wisp",
+      "name": "Static Wisp",
+      "trait": "VOID",
+      "description": "A flicker of erased data. It shoots static from a distance.",
+      "hp": 160,
+      "atk": 20,
+      "atkSpeed": 1.0,
+      "range": 140,
+      "moveSpeed": 45,
+      "knockbacks": 1,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "null-shade",
+      "name": "Null Shade",
+      "trait": "VOID",
+      "description": "A half-erased shadow of a person. Pieces of it keep glitching away.",
+      "hp": 400,
+      "atk": 40,
+      "atkSpeed": 1.3,
+      "range": 60,
+      "moveSpeed": 40,
+      "knockbacks": 2,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "gull-drone",
+      "name": "Gull Drone",
+      "trait": "AERIAL",
+      "description": "A spy drone shaped like a seagull. Dives at units from above.",
+      "hp": 140,
+      "atk": 18,
+      "atkSpeed": 1.2,
+      "range": 120,
+      "moveSpeed": 50,
+      "knockbacks": 1,
+      "attackType": "single",
+      "regen": 0
+    },
+    {
+      "id": "snow-moth",
+      "name": "Snow Moth",
+      "trait": "AERIAL",
+      "description": "A giant frost moth. Its wing dust chills everything below it.",
+      "hp": 200,
+      "atk": 22,
+      "atkSpeed": 1.0,
+      "range": 80,
+      "moveSpeed": 60,
+      "knockbacks": 2,
+      "attackType": "single",
+      "regen": 0
     }
   ]
 }
