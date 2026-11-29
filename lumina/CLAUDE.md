@@ -62,6 +62,7 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 2. **Plan before editing.** Before changing files, tell me which files you will change and why. Wait if the change is large.
 3. **Keep code student-friendly.** Write simple, readable code. Avoid clever tricks. When you add new code, explain in plain language what each part does.
 4. **Never leak secrets.** The Supabase secret key never goes in client code. Only the Project URL and the publishable (anon) key are allowed in the browser.
+5. **Commit and push every change.** Every time something is added or deleted in the project, finish the change, test it, update this file's progress section, then commit with a clear message and push to `main` (GitHub: `origin`). No need to ask first.
 
 ---
 
