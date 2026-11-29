@@ -3,6 +3,7 @@
 
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
+import DeckScene from './scenes/DeckScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import BattleUIScene from './scenes/BattleUIScene.js';
 import ResultScene from './scenes/ResultScene.js';
@@ -23,7 +24,7 @@ const config = {
   },
 
   // The first scene in this list starts automatically.
-  scene: [BootScene, TitleScene, BattleScene, BattleUIScene, ResultScene],
+  scene: [BootScene, TitleScene, DeckScene, BattleScene, BattleUIScene, ResultScene],
 };
 
 const game = new Phaser.Game(config);

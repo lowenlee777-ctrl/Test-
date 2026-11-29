@@ -45,9 +45,9 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 | Scene | Covers | Status |
 | --- | --- | --- |
 | `BootScene` | Loads assets and JSON data, loading bar | Started (placeholder) |
-| `TitleScene` | Title screen, save check | Started (placeholder) |
+| `TitleScene` | Title screen, save check | Start and Deck buttons, shows the current deck |
 | `WorldMapScene` | Chapters, stage select, stars, enemy scouting | Not started |
-| `DeckScene` | Roster, deck slots, Bonds, Deck Power | Not started |
+| `DeckScene` | Roster, deck slots, Bonds, Deck Power | Pick up to 5 Echoes (no Bonds or Deck Power yet) |
 | `BattleScene` | Lane, bases, units, combat, P Cannon | Basics working (no P Cannon) |
 | `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Working (no Reactor Upgrade yet) |
 | `ResultScene` | Win / lose screen: stars, stats, rewards or tips (extra, not in the GAME_DESIGN scene map) | Working (rewards not saved) |
@@ -76,6 +76,7 @@ Science game project/
     ├── style.css              ← page styles and HTML overlay menus
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
+    │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage)
     │   ├── art/
     │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
     │   │   └── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
@@ -84,7 +85,8 @@ Science game project/
     │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE
     │   └── scenes/
     │       ├── BootScene.js   ← loading
-    │       ├── TitleScene.js  ← title screen (tap → Stage 1-1)
+    │       ├── TitleScene.js  ← title screen: Start (→ Stage 1-1) and Deck buttons
+    │       ├── DeckScene.js   ← pick which Echoes go into the deck
     │       ├── BattleScene.js ← lane battle + battle state (energy, cooldowns)
     │       ├── BattleUIScene.js ← HUD: energy bar, unit cards, quiz
     │       └── ResultScene.js ← win / lose screen
@@ -122,8 +124,14 @@ Science game project/
   - Enemies spawn on the timer from `stages.json`. Stage 1-1: Rust Drone and Frost Mutant keep coming; the 8 newer enemies arrive one type at a time from 0:25 (limited counts), ending with one Siege Walker at 1:40. Draft timing, not playtested. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
 - `BattleUIScene` (rules in `battle.json`):
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
-  - Cards come from `deck` in `battle.json` (temporary: all 18 Echoes until `DeckScene`, which will limit it to 8). Two rows of 9 small cards with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–9 / Q–O) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
+  - Cards come from the player's deck (`deck.js`). One row of cards (up to 150 px wide) with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–8) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
   - Quiz: pick Easy/Normal/Hard (+50/+100/+200), then answer within 10 s (real time). The battle runs at half speed while the quiz is open. 3 correct in a row gives +20% until a miss. A wrong answer or timeout shows the explanation for 2 s and locks the button for 5 s. Questions come from the stage's chapter and never repeat within a stage.
+
+- Deck (`TitleScene` → `DeckScene`):
+  - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8) and `defaultDeck` (Pebble, Kit Ampere, Volt Boxer, Torch Rhee, Parabola).
+  - Deck screen: 5 slots on top and all 18 Echoes below. Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
+  - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), not Supabase yet. `loadDeck()` drops unknown ids and duplicates, and cuts it to `deckSize`.
+  - The title page shows the current deck's pictures.
 
 - `ResultScene` (launched by `BattleScene.endBattle()` over the frozen battle):
   - Stars: clear · Ark above 50% HP · stage challenge (`challenge` in `stages.json`, now "clear in under 2:00"). Earned stars pop in one by one.

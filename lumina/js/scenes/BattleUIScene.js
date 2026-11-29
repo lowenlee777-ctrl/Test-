@@ -88,18 +88,18 @@ export default class BattleUIScene extends Phaser.Scene {
   // Unit cards (bottom left)
   // ---------------------------------------------------------------------------
 
-  // Two rows of 9 small cards. Each card: the Echo's picture on the left,
+  // One row of cards, one per Echo in the deck. Each card: the Echo's picture on the left,
   // its name and energy cost on the right, and a frame colored by rarity.
   createCards() {
-    const width = 104;
-    const height = 52;
-    const gap = 8;
-    const perRow = 9;
+    const gap = 12;
+    const height = 92;
+    const y = 664;
+    // Cards share the space left of the Quiz button (x 30 to 1030), but are never wider than 150.
+    const count = this.battle.deck.length;
+    const width = Math.min(150, (1000 - gap * (count - 1)) / count);
+
     this.cards = this.battle.deck.map((echo, i) => {
-      const column = i % perRow;
-      const row = Math.floor(i / perRow);
-      const x = 30 + column * (width + gap) + width / 2;
-      const y = 632 + row * (height + 6);
+      const x = 30 + i * (width + gap) + width / 2;
 
       const bg = this.add.rectangle(x, y, width, height, PANEL)
         .setStrokeStyle(2, RARITY_COLORS[echo.rarity] || BLUE)
@@ -110,16 +110,17 @@ export default class BattleUIScene extends Phaser.Scene {
       // Picture (made in BootScene from js/art/echoArt.js). Skipped if an Echo has no drawing.
       const textureKey = `echo-${echo.id}`;
       if (this.textures.exists(textureKey)) {
-        parts.push(this.add.image(x - 28, y, textureKey).setDisplaySize(46, 46));
+        parts.push(this.add.image(x - width / 2 + 36, y, textureKey).setDisplaySize(64, 64));
       }
-      parts.push(this.text(x + 20, y - 8, echo.name, 11, '#e6e6e6', 60));
-      parts.push(this.text(x + 20, y + 16, `${echo.cost}`, 13, '#ffd84f'));
+      const textX = x + 30;
+      parts.push(this.text(textX, y - 14, echo.name, 14, '#e6e6e6', width - 70));
+      parts.push(this.text(textX, y + 20, `${echo.cost}`, 16, '#ffd84f'));
       // Keyboard key in the top-left corner.
-      parts.push(this.text(x - 45, y - 18, CARD_KEYS[i] || '', 10, '#8a94a6'));
+      parts.push(this.text(x - width / 2 + 10, y - height / 2 + 10, CARD_KEYS[i] || '', 12, '#8a94a6'));
 
       // Dark cover that shrinks as the cooldown runs out.
       const cover = this.add.rectangle(x - width / 2, y - height / 2, width, height, 0x000000, 0.6).setOrigin(0, 0);
-      const cooldownText = this.text(x, y, '', 18);
+      const cooldownText = this.text(x, y, '', 24);
 
       return { echo, height, bg, parts, cover, cooldownText };
     });

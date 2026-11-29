@@ -5,16 +5,17 @@
 // This scene holds the battle state: units, bases, ENERGY and card cooldowns.
 // BattleUIScene runs on top of it and shows the energy bar, unit cards and quiz.
 //
-// Controls: tap a unit card (or press 1–9 for the top row, Q–O for the bottom row) to deploy · drag to scroll the lane
+// Controls: tap a unit card (or press its number key) to deploy · drag to scroll the lane
 
 import Base from '../battle/Base.js';
 import Unit from '../battle/Unit.js';
+import { loadDeck } from '../deck.js';
 
 const GROUND_Y = 600;
 const FIELD_CAP = 50;          // max units on the lane (both sides together)
 const TEXT_STYLE = { fontFamily: 'Segoe UI, sans-serif', color: '#e6e6e6' };
-// Keyboard key for each card, in deck order: top row 1–9, bottom row Q–O.
-export const CARD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O'];
+// Keyboard key for each card, in deck order (a deck has at most 8 Echoes).
+export const CARD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 export default class BattleScene extends Phaser.Scene {
   constructor() {
@@ -50,8 +51,8 @@ export default class BattleScene extends Phaser.Scene {
     this.energy = rules.startEnergy;
     this.maxEnergy = rules.maxEnergy;
 
-    // The Echoes you can deploy this battle, in card order ("deck" in battle.json).
-    this.deck = rules.deck.map((id) => this.echoes.find((echo) => echo.id === id));
+    // The Echoes you can deploy this battle: the deck picked on the Deck screen (see deck.js).
+    this.deck = loadDeck(this).map((id) => this.echoes.find((echo) => echo.id === id));
 
     // Seconds left before each Echo card can be used again (0 = ready).
     this.cooldowns = {};

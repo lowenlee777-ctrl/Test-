@@ -1,4 +1,12 @@
 // TitleScene — the first screen the player sees (placeholder for now).
+// Two buttons: Start (goes to Stage 1-1) and Deck (opens DeckScene to pick your Echoes).
+// Below them, the pictures of the Echoes in your current deck.
+
+import { loadDeck } from '../deck.js';
+
+const FONT = 'Segoe UI, sans-serif';
+const BLUE = 0x4fd1ff;
+const PANEL = 0x1e2633;
 
 export default class TitleScene extends Phaser.Scene {
   constructor() {
@@ -6,34 +14,46 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
+    const { width } = this.scale;
+    const cx = width / 2;
 
     // Game title
-    this.add.text(width / 2, height / 2 - 40, 'LAST SIGNAL', {
-      fontFamily: 'Segoe UI, sans-serif',
-      fontSize: '72px',
-      color: '#e6e6e6',
-    }).setOrigin(0.5);
+    this.add.text(cx, 200, 'LAST SIGNAL', { fontFamily: FONT, fontSize: '72px', color: '#e6e6e6' }).setOrigin(0.5);
 
-    // A blinking "tap to start" hint
-    const hint = this.add.text(width / 2, height / 2 + 60, 'Tap to start', {
-      fontFamily: 'Segoe UI, sans-serif',
-      fontSize: '24px',
-      color: '#4fd1ff',
-    }).setOrigin(0.5);
+    // For now Start goes straight to Stage 1-1. Later it will go to the WorldMapScene.
+    const start = this.button(cx, 340, 'Start', () => this.scene.start('BattleScene', { stageId: '1-1' }));
+    this.button(cx, 420, 'Deck', () => this.scene.start('DeckScene'));
 
-    // Tween = a smooth animation. This fades the hint in and out forever.
-    this.tweens.add({
-      targets: hint,
-      alpha: 0.2,
-      duration: 800,
-      yoyo: true,
-      repeat: -1,
-    });
+    // Tween = a smooth animation. This makes the Start label fade in and out forever.
+    this.tweens.add({ targets: start, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
 
-    // For now tapping goes straight to Stage 1-1. Later it will go to the WorldMapScene.
-    this.input.once('pointerdown', () => {
-      this.scene.start('BattleScene', { stageId: '1-1' });
+    this.showDeck(cx);
+  }
+
+  // A clickable box with a label. Returns the label so it can be animated.
+  button(x, y, value, onClick) {
+    const bg = this.add.rectangle(x, y, 260, 58, PANEL)
+      .setStrokeStyle(2, BLUE)
+      .setInteractive({ useHandCursor: true });
+    bg.on('pointerdown', onClick);
+    return this.add.text(x, y, value, { fontFamily: FONT, fontSize: '24px', color: '#4fd1ff' }).setOrigin(0.5);
+  }
+
+  // Show the pictures of the Echoes in the current deck, in a row.
+  showDeck(cx) {
+    const deck = loadDeck(this);
+    const deckSize = this.cache.json.get('battle').deckSize;
+    this.add.text(cx, 520, `Your deck (${deck.length} / ${deckSize})`, { fontFamily: FONT, fontSize: '16px', color: '#8a94a6' })
+      .setOrigin(0.5);
+
+    const size = 64;
+    const gap = 12;
+    deck.forEach((id, i) => {
+      const x = cx + (i - (deck.length - 1) / 2) * (size + gap);
+      this.add.rectangle(x, 585, size, size, PANEL).setStrokeStyle(1, 0x3a4250);
+      if (this.textures.exists(`echo-${id}`)) {
+        this.add.image(x, 585, `echo-${id}`).setDisplaySize(size - 6, size - 6);
+      }
     });
   }
 }
