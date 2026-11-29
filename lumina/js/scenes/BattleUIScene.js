@@ -39,6 +39,12 @@ export default class BattleUIScene extends Phaser.Scene {
     this.lockTimer = 0;         // seconds the Quiz button stays locked
     this.timeLeft = 0;          // seconds left to answer the current question
 
+    // Stage title (top left). It lives in the HUD so the lane zoom never changes its size.
+    this.add.text(20, 16, `Stage ${this.battle.stage.id} — ${this.battle.stage.name}`, {
+      fontFamily: FONT, fontSize: '22px', color: '#e6e6e6',
+    });
+
+    this.createZoomButtons();
     this.createEnergyBar();
     this.createCards();
     this.createQuizButton();
@@ -64,6 +70,22 @@ export default class BattleUIScene extends Phaser.Scene {
     const label = this.text(x, y, value, size, '#e6e6e6', width - 24);
     bg.on('pointerdown', onClick);
     return { bg, label };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Zoom buttons (top left, under the stage title): [−] [100%] [+]
+  // The mouse wheel also zooms (see BattleScene.zoomBy). Tap the % to go back to 100%.
+  // ---------------------------------------------------------------------------
+
+  createZoomButtons() {
+    const y = 74;
+    this.button(42, y, 44, 36, '−', 24, () => this.battle.zoomBy(1 / 1.15));
+    this.zoomLabel = this.button(104, y, 72, 36, '100%', 15, () => this.battle.resetZoom()).label;
+    this.button(166, y, 44, 36, '+', 24, () => this.battle.zoomBy(1.15));
+  }
+
+  drawZoomLabel() {
+    this.zoomLabel.setText(`${Math.round(this.battle.zoom * 100)}%`);
   }
 
   // ---------------------------------------------------------------------------
@@ -328,6 +350,7 @@ export default class BattleUIScene extends Phaser.Scene {
       if (this.timeLeft <= 0) this.answer(-1);
     }
 
+    this.drawZoomLabel();
     this.drawEnergyBar();
     this.drawCards();
     this.drawQuizButton();

@@ -116,6 +116,7 @@ Science game project/
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
+  - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. No pinch zoom on phones yet.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).

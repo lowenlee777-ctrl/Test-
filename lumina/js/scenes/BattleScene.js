@@ -13,7 +13,8 @@ import { loadDeck } from '../deck.js';
 
 const GROUND_Y = 600;
 const FIELD_CAP = 50;          // max units on the lane (both sides together)
-const TEXT_STYLE = { fontFamily: 'Segoe UI, sans-serif', color: '#e6e6e6' };
+const MAX_ZOOM = 2;            // closest zoom (2 = everything twice as big)
+const ZOOM_STEP = 1.15;        // each wheel click or +/− button zooms by 15%
 // Keyboard key for each card, in deck order (a deck has at most 8 Echoes).
 export const CARD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
@@ -61,28 +62,34 @@ export default class BattleScene extends Phaser.Scene {
     const laneWidth = this.stage.laneWidth;
 
     // ----- Draw the lane -----
-    this.add.rectangle(laneWidth / 2, GROUND_Y + 60, laneWidth, 120, 0x1c2128); // ground
+    // The ground is extra tall so zooming out never shows empty space under it.
+    this.add.rectangle(laneWidth / 2, GROUND_Y + 300, laneWidth, 600, 0x1c2128); // ground
     this.add.rectangle(laneWidth / 2, GROUND_Y, laneWidth, 2, 0x3a4250);        // ground line
 
     // ----- Bases -----
     this.ark = new Base(this, 'player', 150, GROUND_Y, this.stage.arkHp, 'Ark');
     this.spire = new Base(this, 'enemy', laneWidth - 150, GROUND_Y, this.stage.spireHp, 'Spire');
 
-    // ----- Camera: limited to the lane, dragged to scroll -----
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, laneWidth, this.scale.height);
+    // ----- Camera: drag to scroll, mouse wheel to zoom -----
+    // (The stage title, cards and energy bar live in BattleUIScene, so zooming never changes their size.)
+    this.zoom = 1;
+    this.minZoom = this.scale.width / laneWidth;  // zoomed all the way out = the whole lane fits on screen
+    this.updateCamera();
+
     this.input.on('pointermove', (pointer) => {
       if (pointer.isDown) {
-        camera.scrollX -= pointer.x - pointer.prevPosition.x;
+        // Divide by zoom so the lane moves exactly with the finger/mouse at any zoom level.
+        this.cameras.main.scrollX -= (pointer.x - pointer.prevPosition.x) / this.zoom;
+        this.updateCamera();
       }
+    });
+    this.input.on('wheel', (pointer, objects, deltaX, deltaY) => {
+      // Wheel up = zoom in, wheel down = zoom out, centered on the mouse.
+      this.zoomBy(deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, pointer.x);
     });
 
     // ----- Enemy spawns from the stage data -----
     this.stage.spawns.forEach((wave) => this.scheduleWave(wave));
-
-    // ----- Text that stays on screen (scrollFactor 0 = ignores the camera) -----
-    this.add.text(20, 16, `Stage ${this.stage.id} — ${this.stage.name}`, { ...TEXT_STYLE, fontSize: '22px' })
-      .setScrollFactor(0);
 
     // ----- Keyboard shortcut: each card's key (see CARD_KEYS) deploys it -----
     this.input.keyboard.on('keydown', (event) => {
@@ -94,6 +101,50 @@ export default class BattleScene extends Phaser.Scene {
 
     // ----- Start the HUD on top of this scene -----
     this.scene.launch('BattleUIScene');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Camera zoom
+  // ---------------------------------------------------------------------------
+
+  // Zoom in (factor > 1) or out (factor < 1). screenX = the point on screen that should stay still
+  // (the mouse for the wheel, the middle of the screen for the buttons).
+  zoomBy(factor, screenX = this.scale.width / 2) {
+    const camera = this.cameras.main;
+    const half = this.scale.width / 2;
+
+    // Which lane x is under screenX right now?
+    const laneX = camera.scrollX + half + (screenX - half) / this.zoom;
+
+    this.zoom = Phaser.Math.Clamp(this.zoom * factor, this.minZoom, MAX_ZOOM);
+
+    // Scroll so the same lane x is under screenX after zooming.
+    camera.scrollX = laneX - half - (screenX - half) / this.zoom;
+    this.updateCamera();
+  }
+
+  // Back to normal size (zoom 1).
+  resetZoom() {
+    this.zoomBy(1 / this.zoom);
+  }
+
+  // Apply the zoom and keep the camera inside the lane.
+  updateCamera() {
+    const camera = this.cameras.main;
+    const halfW = this.scale.width / 2;
+    const halfH = this.scale.height / 2;
+    const laneWidth = this.stage.laneWidth;
+    camera.setZoom(this.zoom);
+
+    // Phaser zooms around the middle of the screen. To keep the ground line at the same
+    // height on screen (just above the cards), move the camera up or down to match.
+    // Screen y = (world y - scrollY - halfH) * zoom + halfH. We want GROUND_Y to stay at GROUND_Y.
+    camera.scrollY = (GROUND_Y - halfH) - (GROUND_Y - halfH) / this.zoom;
+
+    // Left and right: don't scroll past the ends of the lane.
+    const minScroll = halfW / this.zoom - halfW;               // left edge of the view at lane x 0
+    const maxScroll = laneWidth - halfW - halfW / this.zoom;   // right edge of the view at the lane end
+    camera.scrollX = Phaser.Math.Clamp(camera.scrollX, minScroll, maxScroll);
   }
 
   // Can this Echo be deployed right now? Returns a reason, or 'ok'.
