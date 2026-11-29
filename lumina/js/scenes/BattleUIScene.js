@@ -1,5 +1,7 @@
 // BattleUIScene — the battle HUD. Runs on top of BattleScene (started with scene.launch).
-// Shows: the ENERGY bar, one card per Echo, and the Quiz button + quiz window.
+// Shows: the ENERGY bar, one card per Echo in the deck, and the Quiz button + quiz window.
+
+import { CARD_KEYS } from './BattleScene.js';
 //
 // The battle state (energy, cooldowns, units) lives in BattleScene.
 // This scene reads it every frame to draw the HUD, and calls BattleScene to change it.
@@ -15,6 +17,8 @@ const PANEL = 0x1e2633;
 const GREEN = 0x2f9e5a;
 const RED = 0xb83a3a;
 const DIFFICULTIES = ['easy', 'normal', 'hard'];
+// Card frame color for each rarity (GAME_DESIGN.md §6). Ancient cycles through rainbow colors instead.
+const RARITY_COLORS = { common: 0x9aa4b1, rare: 0x4f8fff, epic: 0xa774ff, legendary: 0xf2b84b };
 
 export default class BattleUIScene extends Phaser.Scene {
   constructor() {
@@ -84,26 +88,40 @@ export default class BattleUIScene extends Phaser.Scene {
   // Unit cards (bottom left)
   // ---------------------------------------------------------------------------
 
+  // Two rows of 9 small cards. Each card: the Echo's picture on the left,
+  // its name and energy cost on the right, and a frame colored by rarity.
   createCards() {
-    const width = 160;
-    const height = 92;
-    this.cards = this.battle.echoes.map((echo, i) => {
-      const x = 30 + i * (width + 14) + width / 2;
-      const y = 664;
+    const width = 104;
+    const height = 52;
+    const gap = 8;
+    const perRow = 9;
+    this.cards = this.battle.deck.map((echo, i) => {
+      const column = i % perRow;
+      const row = Math.floor(i / perRow);
+      const x = 30 + column * (width + gap) + width / 2;
+      const y = 632 + row * (height + 6);
+
       const bg = this.add.rectangle(x, y, width, height, PANEL)
-        .setStrokeStyle(2, BLUE)
+        .setStrokeStyle(2, RARITY_COLORS[echo.rarity] || BLUE)
         .setInteractive({ useHandCursor: true });
       bg.on('pointerdown', () => this.battle.deployEcho(echo.id));
 
-      const name = this.text(x, y - 22, echo.name, 17);
-      const cost = this.text(x, y + 6, `${echo.cost} energy`, 15, '#ffd84f');
-      const key = this.text(x, y + 30, `[${i + 1}]  ${echo.role}`, 12, '#8a94a6');
+      const parts = [bg];
+      // Picture (made in BootScene from js/art/echoArt.js). Skipped if an Echo has no drawing.
+      const textureKey = `echo-${echo.id}`;
+      if (this.textures.exists(textureKey)) {
+        parts.push(this.add.image(x - 28, y, textureKey).setDisplaySize(46, 46));
+      }
+      parts.push(this.text(x + 20, y - 8, echo.name, 11, '#e6e6e6', 60));
+      parts.push(this.text(x + 20, y + 16, `${echo.cost}`, 13, '#ffd84f'));
+      // Keyboard key in the top-left corner.
+      parts.push(this.text(x - 45, y - 18, CARD_KEYS[i] || '', 10, '#8a94a6'));
 
       // Dark cover that shrinks as the cooldown runs out.
       const cover = this.add.rectangle(x - width / 2, y - height / 2, width, height, 0x000000, 0.6).setOrigin(0, 0);
-      const cooldownText = this.text(x, y, '', 26);
+      const cooldownText = this.text(x, y, '', 18);
 
-      return { echo, height, parts: [bg, name, cost, key], cover, cooldownText };
+      return { echo, height, bg, parts, cover, cooldownText };
     });
   }
 
@@ -119,6 +137,12 @@ export default class BattleUIScene extends Phaser.Scene {
       card.cover.height = card.height * (cooldown / card.echo.cooldown);
       card.cover.setVisible(cooldown > 0);
       card.cooldownText.setText(cooldown > 0 ? cooldown.toFixed(1) : '');
+
+      // Ancient frame: the color slowly moves around the color wheel (hue 0 → 1).
+      if (card.echo.rarity === 'ancient') {
+        const hue = (this.time.now / 3000) % 1;
+        card.bg.setStrokeStyle(2, Phaser.Display.Color.HSVToRGB(hue, 0.6, 1).color);
+      }
     }
   }
 

@@ -1,5 +1,7 @@
 // BootScene — loads files before the game starts and shows a loading bar.
 
+import { echoSvg } from '../art/echoArt.js';
+
 export default class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
@@ -23,6 +25,19 @@ export default class BootScene extends Phaser.Scene {
     this.load.json('quiz', 'data/quiz_questions.json');
     this.load.json('stages', 'data/stages.json');
     this.load.json('battle', 'data/battle.json');
+
+    // When echoes.json has finished loading, queue one picture per Echo.
+    // The drawings live in js/art/echoArt.js as SVG text. We wrap each one in a
+    // "blob" (a file that only exists in memory) so Phaser can load it like any image file.
+    // Texture names: "echo-pebble", "echo-lens", ...
+    this.load.once('filecomplete-json-echoes', (key, type, data) => {
+      for (const echo of data.echoes) {
+        const svg = echoSvg(echo.id);
+        if (!svg) continue;
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        this.load.svg(`echo-${echo.id}`, url, { width: 240, height: 240 });
+      }
+    });
   }
 
   create() {

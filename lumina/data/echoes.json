@@ -1,5 +1,5 @@
 {
-  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting.",
+  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting. skill = text only for now (skills are not in the battle code yet). attackType 'area' is not in the battle code yet either.",
   "echoes": [
     {
       "id": "scrap-sentinel",
@@ -33,7 +33,10 @@
       "attackType": "single",
       "cost": 100,
       "cooldown": 6,
-      "traitBonus": { "trait": "MECH", "damage": 1.5 }
+      "traitBonus": {
+        "trait": "MECH",
+        "damage": 1.5
+      }
     },
     {
       "id": "lens",
@@ -51,6 +54,339 @@
       "cost": 150,
       "cooldown": 8,
       "traitBonus": null
+    },
+    {
+      "id": "pebble",
+      "name": "Pebble",
+      "role": "wall",
+      "rarity": "common",
+      "description": "A small rock golem rebuilt from a museum geology exhibit. The cheapest body on the lane.",
+      "hp": 380,
+      "atk": 5,
+      "atkSpeed": 1.8,
+      "range": 50,
+      "moveSpeed": 40,
+      "knockbacks": 1,
+      "attackType": "single",
+      "cost": 30,
+      "cooldown": 2,
+      "traitBonus": null,
+      "skill": {
+        "name": "Gravel Split",
+        "text": "On death, leaves a 120 HP pebble that blocks the lane for 5 s."
+      }
+    },
+    {
+      "id": "gel-guard",
+      "name": "Gel Guard",
+      "role": "wall",
+      "rarity": "rare",
+      "description": "A security guard whose body is now a starch-and-water gel. Soft to touch, hard to hit.",
+      "hp": 900,
+      "atk": 6,
+      "atkSpeed": 2.0,
+      "range": 55,
+      "moveSpeed": 25,
+      "knockbacks": 3,
+      "attackType": "single",
+      "cost": 120,
+      "cooldown": 10,
+      "traitBonus": null,
+      "skill": {
+        "name": "Shear Thickening",
+        "text": "Hits of 50+ damage are cut in half."
+      }
+    },
+    {
+      "id": "ferra",
+      "name": "Ferra",
+      "role": "wall",
+      "rarity": "epic",
+      "description": "A power-plant engineer armored in electromagnets. Machines drag to a crawl near her.",
+      "hp": 1400,
+      "atk": 12,
+      "atkSpeed": 1.6,
+      "range": 60,
+      "moveSpeed": 28,
+      "knockbacks": 4,
+      "attackType": "single",
+      "cost": 240,
+      "cooldown": 18,
+      "traitBonus": null,
+      "skill": {
+        "name": "Field Lock",
+        "text": "Every 5th hit slows MECH enemies within 150 px by 40% for 3 s."
+      }
+    },
+    {
+      "id": "kit-ampere",
+      "name": "Kit Ampere",
+      "role": "striker",
+      "rarity": "common",
+      "description": "A science-fair kid with a homemade battery glove. Small, fast, and loud.",
+      "hp": 220,
+      "atk": 22,
+      "atkSpeed": 0.9,
+      "range": 60,
+      "moveSpeed": 55,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 60,
+      "cooldown": 3,
+      "traitBonus": {
+        "trait": "MECH",
+        "damage": 1.3
+      },
+      "skill": {
+        "name": "Overcharge",
+        "text": "Every 6th punch deals double damage."
+      }
+    },
+    {
+      "id": "torch-rhee",
+      "name": "Torch Rhee",
+      "role": "striker",
+      "rarity": "rare",
+      "description": "A welder from the Frozen Harbor docks. Her torch cuts steel and cooks mutant flesh.",
+      "hp": 340,
+      "atk": 38,
+      "atkSpeed": 1.2,
+      "range": 65,
+      "moveSpeed": 42,
+      "knockbacks": 3,
+      "attackType": "single",
+      "cost": 110,
+      "cooldown": 7,
+      "traitBonus": {
+        "trait": "MUTANT",
+        "damage": 1.3
+      },
+      "skill": {
+        "name": "Flashpoint",
+        "text": "Below 30% HP, burns every enemy within 120 px. Burn stops MUTANT regen for 4 s."
+      }
+    },
+    {
+      "id": "sable-mach",
+      "name": "Sable Mach",
+      "role": "striker",
+      "rarity": "epic",
+      "description": "A sprinter who never stopped running. The fastest Echo on the lane by far.",
+      "hp": 420,
+      "atk": 70,
+      "atkSpeed": 0.7,
+      "range": 70,
+      "moveSpeed": 110,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 260,
+      "cooldown": 14,
+      "traitBonus": null,
+      "skill": {
+        "name": "Sonic Boom",
+        "text": "On deploy, dashes 200 px and knocks back the first enemy hit."
+      }
+    },
+    {
+      "id": "parabola",
+      "name": "Parabola",
+      "role": "ranger",
+      "rarity": "common",
+      "description": "A scout who works out every shot's arc before letting go. Cheap anti-air.",
+      "hp": 110,
+      "atk": 18,
+      "atkSpeed": 1.8,
+      "range": 240,
+      "moveSpeed": 38,
+      "knockbacks": 1,
+      "attackType": "single",
+      "cost": 75,
+      "cooldown": 4,
+      "traitBonus": null,
+      "skill": {
+        "name": "Apex Shot",
+        "text": "Every 4th shot deals double damage to AERIAL enemies."
+      }
+    },
+    {
+      "id": "prism",
+      "name": "Prism",
+      "role": "ranger",
+      "rarity": "rare",
+      "description": "A crystal figure that bends signal light into a seven-color beam.",
+      "hp": 160,
+      "atk": 30,
+      "atkSpeed": 1.6,
+      "range": 280,
+      "moveSpeed": 34,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 140,
+      "cooldown": 8,
+      "traitBonus": {
+        "trait": "VOID",
+        "damage": 1.5
+      },
+      "skill": {
+        "name": "Dispersion",
+        "text": "Every 5th shot splits into 3 beams that hit 3 enemies."
+      }
+    },
+    {
+      "id": "doppler",
+      "name": "Doppler",
+      "role": "ranger",
+      "rarity": "epic",
+      "description": "An air-traffic controller who hears things coming before anyone sees them.",
+      "hp": 230,
+      "atk": 55,
+      "atkSpeed": 1.4,
+      "range": 360,
+      "moveSpeed": 32,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 280,
+      "cooldown": 16,
+      "traitBonus": {
+        "trait": "AERIAL",
+        "damage": 2.0
+      },
+      "skill": {
+        "name": "Ping",
+        "text": "On deploy, marks the strongest enemy. It takes +25% damage."
+      }
+    },
+    {
+      "id": "thermite-maru",
+      "name": "Thermite Maru",
+      "role": "blaster",
+      "rarity": "rare",
+      "description": "A school chem teacher with a bandolier of very unsafe flasks. Hits groups.",
+      "hp": 260,
+      "atk": 45,
+      "atkSpeed": 2.6,
+      "range": 180,
+      "moveSpeed": 30,
+      "knockbacks": 2,
+      "attackType": "area",
+      "cost": 180,
+      "cooldown": 12,
+      "traitBonus": {
+        "trait": "MUTANT",
+        "damage": 1.2
+      },
+      "skill": {
+        "name": "Exothermic",
+        "text": "Every 3rd flask leaves burning ground for 3 s."
+      }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "role": "blaster",
+      "rarity": "legendary",
+      "description": "Rebuilt from a polar research station's last broadcast. She glows green and pink.",
+      "hp": 600,
+      "atk": 120,
+      "atkSpeed": 3.0,
+      "range": 320,
+      "moveSpeed": 30,
+      "knockbacks": 3,
+      "attackType": "area",
+      "cost": 400,
+      "cooldown": 30,
+      "traitBonus": {
+        "trait": "VOID",
+        "damage": 2.0
+      },
+      "skill": {
+        "name": "Solar Storm",
+        "text": "Every 4th attack drops a 600 px curtain of light across the lane."
+      }
+    },
+    {
+      "id": "medic-osmo",
+      "name": "Medic Osmo",
+      "role": "support",
+      "rarity": "common",
+      "description": "A school nurse who walks with an IV stand. Slow, steady healing.",
+      "hp": 200,
+      "atk": 0,
+      "atkSpeed": 3.0,
+      "range": 100,
+      "moveSpeed": 35,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 90,
+      "cooldown": 8,
+      "traitBonus": null,
+      "skill": {
+        "name": "Saline Drip",
+        "text": "Heals allies within 100 px for 30 HP every 3 s."
+      }
+    },
+    {
+      "id": "catalyst",
+      "name": "Catalyst",
+      "role": "support",
+      "rarity": "epic",
+      "description": "A lab director who never touches the reaction, only speeds it up.",
+      "hp": 260,
+      "atk": 10,
+      "atkSpeed": 2.0,
+      "range": 150,
+      "moveSpeed": 30,
+      "knockbacks": 2,
+      "attackType": "single",
+      "cost": 220,
+      "cooldown": 20,
+      "traitBonus": null,
+      "skill": {
+        "name": "Activation Drop",
+        "text": "Allies within 150 px attack 30% faster."
+      }
+    },
+    {
+      "id": "tectonic",
+      "name": "Tectonic",
+      "role": "titan",
+      "rarity": "legendary",
+      "description": "A mountain that stood up. You can count its age in the layers on its chest.",
+      "hp": 4200,
+      "atk": 260,
+      "atkSpeed": 4.0,
+      "range": 110,
+      "moveSpeed": 14,
+      "knockbacks": 5,
+      "attackType": "area",
+      "cost": 450,
+      "cooldown": 60,
+      "traitBonus": null,
+      "skill": {
+        "name": "Fault Line",
+        "text": "On deploy, a quake knocks back every enemy on screen once."
+      }
+    },
+    {
+      "id": "wren-halley",
+      "name": "Wren Halley",
+      "role": "titan",
+      "rarity": "ancient",
+      "description": "The physicist Dr. Null erased first. Rebuilt around the one thing that can't be erased: gravity.",
+      "hp": 3000,
+      "atk": 380,
+      "atkSpeed": 5.0,
+      "range": 200,
+      "moveSpeed": 18,
+      "knockbacks": 4,
+      "attackType": "area",
+      "cost": 500,
+      "cooldown": 90,
+      "traitBonus": null,
+      "skill": {
+        "name": "Event Horizon",
+        "text": "Every 3rd attack pulls all enemies within 350 px to one point and deals double damage."
+      }
     }
   ]
 }

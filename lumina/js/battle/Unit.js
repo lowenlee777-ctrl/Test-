@@ -1,6 +1,6 @@
 // Unit — one fighter on the lane: an Echo (player) or a Nullborn (enemy).
 // Its stats come from echoes.json or enemies.json.
-// For now it is drawn as a colored box with a name and an HP bar.
+// Echoes are drawn with their picture, enemies as a colored box, both with a name and an HP bar.
 //
 // A unit is always in one of four states (a "state machine"):
 //   WALK      → moves forward until an enemy is in range
@@ -41,7 +41,14 @@ export default class Unit {
     // Small random height so units standing in the same spot don't hide each other.
     const y = groundY - HEIGHT / 2 + Phaser.Math.Between(-10, 10);
     this.color = side === 'player' ? 0x4fd1ff : 0xff5a5a;
-    this.body = scene.add.rectangle(x, y, WIDTH, HEIGHT, this.color);
+    // Echoes with a drawing (js/art/echoArt.js) show their picture. Everyone else is a colored box.
+    const textureKey = `echo-${stats.id}`;
+    this.hasArt = side === 'player' && scene.textures.exists(textureKey);
+    if (this.hasArt) {
+      this.body = scene.add.image(x, y + 1, textureKey).setDisplaySize(64, 64);
+    } else {
+      this.body = scene.add.rectangle(x, y, WIDTH, HEIGHT, this.color);
+    }
     this.label = scene.add.text(x, y - 46, stats.name, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '12px',
@@ -145,6 +152,13 @@ export default class Unit {
     this.hpBarBack.x = this.x;
     this.hpBar.x = this.x - WIDTH / 2;
     this.hpBar.width = WIDTH * Math.max(0, this.hp / this.maxHp);
-    this.body.setFillStyle(this.flashTimer > 0 ? 0xffffff : this.color);
+    // Flash white for a moment when hit.
+    const flashing = this.flashTimer > 0;
+    if (this.hasArt) {
+      if (flashing) this.body.setTintFill(0xffffff);
+      else this.body.clearTint();
+    } else {
+      this.body.setFillStyle(flashing ? 0xffffff : this.color);
+    }
   }
 }

@@ -76,6 +76,8 @@ Science game project/
     ├── style.css              ← page styles and HTML overlay menus
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
+    │   ├── art/
+    │   │   └── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
     │   ├── battle/
     │   │   ├── Base.js        ← Ark / Spire (HP only)
     │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE
@@ -105,18 +107,18 @@ Science game project/
 - Game design rewritten as **LAST SIGNAL** in `GAME_DESIGN.md`.
 - Phaser 3 added: `index.html` → `js/game.js` → `BootScene` → `TitleScene` (placeholder title screen).
 - First data files (draft numbers), loaded in `BootScene`:
-  - `echoes.json`: Scrap Sentinel (Wall), Volt Boxer (Striker, bonus vs `MECH`), Lens (Ranger).
+  - `echoes.json`: 18 Echoes. The first 3 were Scrap Sentinel, Volt Boxer and Lens. 15 more were added from the Echo concept roster: Pebble, Gel Guard, Ferra, Kit Ampere, Torch Rhee, Sable Mach, Parabola, Prism, Doppler, Thermite Maru, Aurora, Medic Osmo, Catalyst, Tectonic, Wren Halley (Ancient). Each has a `skill` (text only, not in the battle code yet).
   - `enemies.json`: Rust Drone (`MECH`), Frost Mutant (`MUTANT`, regenerates).
   - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
-  - Units are placeholder boxes with a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
+  - Echoes are drawn with their picture from `js/art/echoArt.js`; enemies are still placeholder boxes. All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - Enemies spawn on the timer from `stages.json`. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
 - `BattleUIScene` (rules in `battle.json`):
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
-  - One card per Echo: tap it (or press 1/2/3) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
+  - Cards come from `deck` in `battle.json` (temporary: all 18 Echoes until `DeckScene`, which will limit it to 8). Two rows of 9 small cards with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–9 / Q–O) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
   - Quiz: pick Easy/Normal/Hard (+50/+100/+200), then answer within 10 s (real time). The battle runs at half speed while the quiz is open. 3 correct in a row gives +20% until a miss. A wrong answer or timeout shows the explanation for 2 s and locks the button for 5 s. Questions come from the stage's chapter and never repeat within a stage.
 
 - `ResultScene` (launched by `BattleScene.endBattle()` over the frozen battle):
@@ -127,6 +129,7 @@ Science game project/
   - Retry restarts the stage, and Title goes back to the title screen.
 
 ### Next Up
+- Echo skills, `area` attacks, healing and `AERIAL`/`VOID` enemies (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
 - More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").
 - Later: Reactor Upgrade (spend energy to raise max energy and quiz rewards).
 

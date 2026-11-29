@@ -5,7 +5,7 @@
 // This scene holds the battle state: units, bases, ENERGY and card cooldowns.
 // BattleUIScene runs on top of it and shows the energy bar, unit cards and quiz.
 //
-// Controls: tap a unit card (or press 1, 2, 3) to deploy · drag to scroll the lane
+// Controls: tap a unit card (or press 1–9 for the top row, Q–O for the bottom row) to deploy · drag to scroll the lane
 
 import Base from '../battle/Base.js';
 import Unit from '../battle/Unit.js';
@@ -13,6 +13,8 @@ import Unit from '../battle/Unit.js';
 const GROUND_Y = 600;
 const FIELD_CAP = 50;          // max units on the lane (both sides together)
 const TEXT_STYLE = { fontFamily: 'Segoe UI, sans-serif', color: '#e6e6e6' };
+// Keyboard key for each card, in deck order: top row 1–9, bottom row Q–O.
+export const CARD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O'];
 
 export default class BattleScene extends Phaser.Scene {
   constructor() {
@@ -48,9 +50,12 @@ export default class BattleScene extends Phaser.Scene {
     this.energy = rules.startEnergy;
     this.maxEnergy = rules.maxEnergy;
 
+    // The Echoes you can deploy this battle, in card order ("deck" in battle.json).
+    this.deck = rules.deck.map((id) => this.echoes.find((echo) => echo.id === id));
+
     // Seconds left before each Echo card can be used again (0 = ready).
     this.cooldowns = {};
-    this.echoes.forEach((echo) => { this.cooldowns[echo.id] = 0; });
+    this.deck.forEach((echo) => { this.cooldowns[echo.id] = 0; });
 
     const laneWidth = this.stage.laneWidth;
 
@@ -78,11 +83,11 @@ export default class BattleScene extends Phaser.Scene {
     this.add.text(20, 16, `Stage ${this.stage.id} — ${this.stage.name}`, { ...TEXT_STYLE, fontSize: '22px' })
       .setScrollFactor(0);
 
-    // ----- Keyboard shortcut: number keys deploy the matching card -----
+    // ----- Keyboard shortcut: each card's key (see CARD_KEYS) deploys it -----
     this.input.keyboard.on('keydown', (event) => {
-      const index = Number(event.key) - 1;
-      if (index >= 0 && index < this.echoes.length) {
-        this.deployEcho(this.echoes[index].id);
+      const index = CARD_KEYS.indexOf(event.key.toUpperCase());
+      if (index >= 0 && index < this.deck.length) {
+        this.deployEcho(this.deck[index].id);
       }
     });
 
@@ -247,7 +252,7 @@ export default class BattleScene extends Phaser.Scene {
     );
 
     for (const trait of traitsSeen) {
-      const countered = this.echoes.some((echo) => echo.traitBonus && echo.traitBonus.trait === trait);
+      const countered = this.deck.some((echo) => echo.traitBonus && echo.traitBonus.trait === trait);
       if (!countered && this.traits[trait]) {
         tips.push(`${trait}: ${this.traits[trait].tip}`);
       }
