@@ -78,10 +78,11 @@ export default class BattleUIScene extends Phaser.Scene {
   // ---------------------------------------------------------------------------
 
   createZoomButtons() {
-    const y = 74;
-    this.button(42, y, 44, 36, '−', 24, () => this.battle.zoomBy(1 / 1.15));
-    this.zoomLabel = this.button(104, y, 72, 36, '100%', 15, () => this.battle.resetZoom()).label;
-    this.button(166, y, 44, 36, '+', 24, () => this.battle.zoomBy(1.15));
+    // Big enough to tap with a finger on a phone (the whole game is shrunk to fit a small screen).
+    const y = 84;
+    this.button(52, y, 64, 52, '−', 30, () => this.battle.zoomBy(1 / 1.15));
+    this.zoomLabel = this.button(136, y, 88, 52, '100%', 18, () => this.battle.resetZoom()).label;
+    this.button(220, y, 64, 52, '+', 30, () => this.battle.zoomBy(1.15));
   }
 
   drawZoomLabel() {

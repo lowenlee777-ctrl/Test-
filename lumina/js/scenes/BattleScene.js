@@ -70,13 +70,33 @@ export default class BattleScene extends Phaser.Scene {
     this.ark = new Base(this, 'player', 150, GROUND_Y, this.stage.arkHp, 'Ark');
     this.spire = new Base(this, 'enemy', laneWidth - 150, GROUND_Y, this.stage.spireHp, 'Spire');
 
-    // ----- Camera: drag to scroll, mouse wheel to zoom -----
+    // ----- Camera: drag to scroll, mouse wheel or two-finger pinch to zoom -----
     // (The stage title, cards and energy bar live in BattleUIScene, so zooming never changes their size.)
     this.zoom = 1;
     this.minZoom = this.scale.width / laneWidth;  // zoomed all the way out = the whole lane fits on screen
     this.updateCamera();
 
+    // Phaser tracks one touch by default. Add one more so it can see two fingers at once.
+    this.input.addPointer(1);
+    this.pinchDistance = 0;  // distance between the two fingers last frame (0 = not pinching)
+
     this.input.on('pointermove', (pointer) => {
+      const finger1 = this.input.pointer1;
+      const finger2 = this.input.pointer2;
+
+      // Two fingers down: pinch zoom. Fingers moving apart = zoom in, together = zoom out.
+      if (finger1.isDown && finger2.isDown) {
+        const distance = Phaser.Math.Distance.Between(finger1.x, finger1.y, finger2.x, finger2.y);
+        if (this.pinchDistance > 0) {
+          const middleX = (finger1.x + finger2.x) / 2;
+          this.zoomBy(distance / this.pinchDistance, middleX);
+        }
+        this.pinchDistance = distance;
+        return;  // no drag-scrolling while pinching
+      }
+      this.pinchDistance = 0;
+
+      // One finger (or the mouse) down: drag to scroll.
       if (pointer.isDown) {
         // Divide by zoom so the lane moves exactly with the finger/mouse at any zoom level.
         this.cameras.main.scrollX -= (pointer.x - pointer.prevPosition.x) / this.zoom;

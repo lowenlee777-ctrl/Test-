@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Phones: fill the whole screen (also around the notch) and don't let the browser zoom the page.
+       The game has its own zoom for the battle lane. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- Phones: when added to the home screen, open like an app without the browser bars. -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="theme-color" content="#0a0c10" />
   <title>LAST SIGNAL</title>
   <link rel="stylesheet" href="style.css" />
 
@@ -12,6 +19,13 @@
 <body>
   <!-- Phaser draws the game canvas inside this box -->
   <div id="game"></div>
+
+  <!-- The game is landscape only. style.css shows this box on phones held upright,
+       and game.js pauses the game while it is showing. -->
+  <div id="rotate">
+    <div class="phone-icon"></div>
+    <p>Turn your phone sideways to play</p>
+  </div>
 
   <!-- Our game code. type="module" lets files use import/export. -->
   <script type="module" src="js/game.js"></script>

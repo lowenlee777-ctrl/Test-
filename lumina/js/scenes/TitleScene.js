@@ -28,6 +28,41 @@ export default class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: start, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
 
     this.showDeck(cx);
+    this.createFullscreenButton();
+  }
+
+  // Top-right button: full screen on/off. Only shown if this browser supports it
+  // (most Android phones and computers do; iPhone Safari does not).
+  createFullscreenButton() {
+    if (!this.sys.game.device.fullscreen.available) return;
+
+    const bg = this.add.rectangle(1150, 50, 200, 52, PANEL)
+      .setStrokeStyle(2, BLUE)
+      .setInteractive({ useHandCursor: true });
+    const label = this.add.text(1150, 50, '', { fontFamily: FONT, fontSize: '18px', color: '#4fd1ff' }).setOrigin(0.5);
+    const updateLabel = () => label.setText(this.scale.isFullscreen ? 'Exit full screen' : 'Full screen');
+    updateLabel();
+
+    // Browsers only allow full screen right after a tap, so use "pointerup" (the end of the tap).
+    bg.on('pointerup', () => {
+      if (this.scale.isFullscreen) {
+        this.scale.stopFullscreen();
+      } else {
+        this.scale.startFullscreen();
+        // The game is landscape only: ask the phone to stay sideways.
+        // Not every browser allows this, so ignore it if it fails.
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+    });
+    this.scale.on('enterfullscreen', updateLabel);
+    this.scale.on('leavefullscreen', updateLabel);
+    // Stop listening when we leave the title screen.
+    this.events.once('shutdown', () => {
+      this.scale.off('enterfullscreen', updateLabel);
+      this.scale.off('leavefullscreen', updateLabel);
+    });
   }
 
   // A clickable box with a label. Returns the label so it can be animated.

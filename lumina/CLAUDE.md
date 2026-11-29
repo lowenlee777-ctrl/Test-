@@ -73,8 +73,8 @@ Science game project/
 ├── GAME_DESIGN.md             ← full game design doc (read first)
 └── lumina/                    ← game folder (old name, kept for now)
     ├── CLAUDE.md              ← this file
-    ├── index.html             ← loads Phaser + js/game.js
-    ├── style.css              ← page styles and HTML overlay menus
+    ├── index.html             ← loads Phaser + js/game.js, phone meta tags, "turn your phone" screen
+    ├── style.css              ← page styles, phone touch settings, landscape-only overlay
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
     │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage)
@@ -117,7 +117,7 @@ Science game project/
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
-  - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. No pinch zoom on phones yet.
+  - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).
@@ -128,6 +128,12 @@ Science game project/
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
   - Cards come from the player's deck (`deck.js`). One row of cards (up to 150 px wide) with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–8) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
   - Quiz: pick Easy/Normal/Hard (+50/+100/+200), then answer within 10 s (real time). The battle runs at half speed while the quiz is open. 3 correct in a row gives +20% until a miss. A wrong answer or timeout shows the explanation for 2 s and locks the button for 5 s. Questions come from the stage's chapter and never repeat within a stage.
+
+- Phones (landscape only):
+  - On a touch screen held upright, a "Turn your phone sideways to play" screen covers the game (`style.css`) and `game.js` pauses the game loop until the phone is turned.
+  - `index.html`: no browser pinch-zoom of the page, full screen around the notch, home-screen app meta tags. `style.css`: no pull-to-refresh or text selection, `touch-action: none` on the game, game box kept clear of the notch.
+  - Title page: Full screen button (only where the browser supports it, so not on iPhone Safari). It also asks the phone to lock to landscape.
+  - Battle zoom buttons are bigger (64×52) so they are easy to tap.
 
 - Deck (`TitleScene` → `DeckScene`):
   - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8) and `defaultDeck` (Pebble, Kit Ampere, Volt Boxer, Torch Rhee, Parabola).
