@@ -1,5 +1,5 @@
 {
-  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting. skill = text only for now (skills are not in the battle code yet). attackType 'area' is not in the battle code yet either.",
+  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting. skill = text only for now (skills are not in the battle code yet). attackType 'area' is not in the battle code yet either. hitsAir = true if the Echo can attack AERIAL enemies (Rangers, Blasters and Wren Halley). Echoes without it walk under AERIAL enemies.",
   "echoes": [
     {
       "id": "scrap-sentinel",
@@ -14,6 +14,7 @@
       "moveSpeed": 30,
       "knockbacks": 3,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 50,
       "cooldown": 3,
       "traitBonus": null
@@ -31,6 +32,7 @@
       "moveSpeed": 45,
       "knockbacks": 3,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 100,
       "cooldown": 6,
       "traitBonus": {
@@ -51,6 +53,7 @@
       "moveSpeed": 35,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": true,
       "cost": 150,
       "cooldown": 8,
       "traitBonus": null
@@ -68,6 +71,7 @@
       "moveSpeed": 40,
       "knockbacks": 1,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 30,
       "cooldown": 2,
       "traitBonus": null,
@@ -89,6 +93,7 @@
       "moveSpeed": 25,
       "knockbacks": 3,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 120,
       "cooldown": 10,
       "traitBonus": null,
@@ -110,6 +115,7 @@
       "moveSpeed": 28,
       "knockbacks": 4,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 240,
       "cooldown": 18,
       "traitBonus": null,
@@ -131,6 +137,7 @@
       "moveSpeed": 55,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 60,
       "cooldown": 3,
       "traitBonus": {
@@ -155,6 +162,7 @@
       "moveSpeed": 42,
       "knockbacks": 3,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 110,
       "cooldown": 7,
       "traitBonus": {
@@ -179,6 +187,7 @@
       "moveSpeed": 110,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 260,
       "cooldown": 14,
       "traitBonus": null,
@@ -200,6 +209,7 @@
       "moveSpeed": 38,
       "knockbacks": 1,
       "attackType": "single",
+      "hitsAir": true,
       "cost": 75,
       "cooldown": 4,
       "traitBonus": null,
@@ -221,6 +231,7 @@
       "moveSpeed": 34,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": true,
       "cost": 140,
       "cooldown": 8,
       "traitBonus": {
@@ -245,6 +256,7 @@
       "moveSpeed": 32,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": true,
       "cost": 280,
       "cooldown": 16,
       "traitBonus": {
@@ -269,6 +281,7 @@
       "moveSpeed": 30,
       "knockbacks": 2,
       "attackType": "area",
+      "hitsAir": true,
       "cost": 180,
       "cooldown": 12,
       "traitBonus": {
@@ -293,6 +306,7 @@
       "moveSpeed": 30,
       "knockbacks": 3,
       "attackType": "area",
+      "hitsAir": true,
       "cost": 400,
       "cooldown": 30,
       "traitBonus": {
@@ -317,6 +331,7 @@
       "moveSpeed": 35,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 90,
       "cooldown": 8,
       "traitBonus": null,
@@ -338,6 +353,7 @@
       "moveSpeed": 30,
       "knockbacks": 2,
       "attackType": "single",
+      "hitsAir": false,
       "cost": 220,
       "cooldown": 20,
       "traitBonus": null,
@@ -359,6 +375,7 @@
       "moveSpeed": 14,
       "knockbacks": 5,
       "attackType": "area",
+      "hitsAir": false,
       "cost": 450,
       "cooldown": 60,
       "traitBonus": null,
@@ -380,6 +397,7 @@
       "moveSpeed": 18,
       "knockbacks": 4,
       "attackType": "area",
+      "hitsAir": true,
       "cost": 500,
       "cooldown": 90,
       "traitBonus": null,

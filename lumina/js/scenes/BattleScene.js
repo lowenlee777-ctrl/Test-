@@ -168,9 +168,13 @@ export default class BattleScene extends Phaser.Scene {
 
     let target = base;
     let distance = (base.x - unit.x) * unit.dir - base.halfWidth;
+    // Only Echoes with "hitsAir" (Rangers, Blasters, ...) can attack AERIAL enemies.
+    // The others ignore flying foes and keep walking under them.
+    const canHitAir = unit.side === 'enemy' || unit.stats.hitsAir;
 
     for (const foe of foes) {
       if (!foe.isAlive()) continue;
+      if (foe.isFlying && !canHitAir) continue;
       const ahead = (foe.x - unit.x) * unit.dir;    // positive = in front of the unit
       if (ahead < -foe.halfWidth) continue;          // foe is behind: ignore it
       const gap = ahead - foe.halfWidth;
@@ -252,7 +256,9 @@ export default class BattleScene extends Phaser.Scene {
     );
 
     for (const trait of traitsSeen) {
-      const countered = this.deck.some((echo) => echo.traitBonus && echo.traitBonus.trait === trait);
+      // AERIAL also counts as countered if the deck has any Echo that can hit the air.
+      const countered = this.deck.some((echo) => echo.traitBonus && echo.traitBonus.trait === trait)
+        || (trait === 'AERIAL' && this.deck.some((echo) => echo.hitsAir));
       if (!countered && this.traits[trait]) {
         tips.push(`${trait}: ${this.traits[trait].tip}`);
       }

@@ -1,5 +1,5 @@
 {
-  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). traits = what counters each trait, and the tip shown after a loss. Draft numbers: tune by playtesting. VOID's 'ignores the first knockback' and AERIAL's 'melee cannot hit' are not in the battle code yet.",
+  "_units": "Same units as echoes.json. regen = HP healed per second (MUTANT trait). traits = what counters each trait, and the tip shown after a loss. Draft numbers: tune by playtesting. VOID enemies ignore their first knockback. AERIAL enemies fly above the lane and can only be hit by Echoes with hitsAir.",
   "traits": {
     "MECH": {
       "counter": "Shock",

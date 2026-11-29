@@ -13,6 +13,7 @@ const HEIGHT = 56;
 const KNOCKBACK_DISTANCE = 60;  // pixels pushed back
 const KNOCKBACK_TIME = 0.35;    // seconds the push lasts
 const WIND_UP = 0.3;            // seconds before the first hit after stopping
+const FLY_HEIGHT = 45;          // AERIAL units are drawn this many pixels above the ground
 
 export default class Unit {
   constructor(scene, stats, side, x, groundY) {
@@ -21,6 +22,10 @@ export default class Unit {
     this.side = side;                         // 'player' or 'enemy'
     this.dir = side === 'player' ? 1 : -1;    // player walks right (+1), enemies walk left (-1)
     this.trait = stats.trait || null;         // e.g. 'MECH' (enemies only for now)
+    // AERIAL: flies above the lane. Only Echoes with "hitsAir" can attack it (see BattleScene.findTarget).
+    this.isFlying = this.trait === 'AERIAL';
+    // VOID: ignores its first knockback (see takeDamage).
+    this.voidShield = this.trait === 'VOID';
     this.x = x;
     this.halfWidth = WIDTH / 2;
     this.maxHp = stats.hp;
@@ -39,7 +44,8 @@ export default class Unit {
     }
 
     // Small random height so units standing in the same spot don't hide each other.
-    const y = groundY - HEIGHT / 2 + Phaser.Math.Between(-10, 10);
+    let y = groundY - HEIGHT / 2 + Phaser.Math.Between(-10, 10);
+    if (this.isFlying) y -= FLY_HEIGHT;
     this.color = side === 'player' ? 0x4fd1ff : 0xff5a5a;
     // Units with a drawing show their picture: Echoes from js/art/echoArt.js ("echo-<id>"),
     // enemies from js/art/enemyArt.js ("enemy-<id>"). A unit without a drawing is a colored box.
@@ -125,6 +131,11 @@ export default class Unit {
     while (this.knockbackPoints.length > 0 && this.hp <= this.knockbackPoints[0]) {
       this.knockbackPoints.shift();
       knockedBack = true;
+    }
+    // VOID: the first knockback does nothing. The shield is then gone, so later ones work.
+    if (knockedBack && this.voidShield) {
+      this.voidShield = false;
+      knockedBack = false;
     }
     if (knockedBack) {
       this.state = 'KNOCKBACK';

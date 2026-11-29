@@ -116,6 +116,9 @@ Science game project/
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
+  - `VOID` enemies ignore their first knockback (later ones work).
+  - `AERIAL` enemies are drawn 45 px above the lane. Only Echoes with `hitsAir: true` in `echoes.json` (Rangers, Blasters, Wren Halley) can target them; other Echoes walk under them. AERIAL enemies still attack ground Echoes and the Ark.
+  - Loss tips count `AERIAL` as countered if the deck has any `hitsAir` Echo.
   - Enemies spawn on the timer from `stages.json`. Stage 1-1: Rust Drone and Frost Mutant keep coming; the 8 newer enemies arrive one type at a time from 0:25 (limited counts), ending with one Siege Walker at 1:40. Draft timing, not playtested. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
 - `BattleUIScene` (rules in `battle.json`):
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
@@ -131,7 +134,6 @@ Science game project/
 
 ### Next Up
 - Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.
-- `VOID` (ignores first knockback) and `AERIAL` (melee can't hit, should fly higher) behavior.
 - Echo skills, `area` attacks and healing (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
 - More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").
 - Later: Reactor Upgrade (spend energy to raise max energy and quiz rewards).
