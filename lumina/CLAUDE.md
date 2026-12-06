@@ -83,7 +83,7 @@ Science game project/
     │   │   └── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
     │   ├── battle/
     │   │   ├── Base.js        ← Ark / Spire (HP only)
-    │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE
+    │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE, plus its animations
     │   └── scenes/
     │       ├── BootScene.js   ← loading
     │       ├── TitleScene.js  ← title screen: Start (→ Stage 1-1) and Deck buttons
@@ -119,6 +119,7 @@ Science game project/
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
   - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
+  - Animations (both armies, code-only in `Unit.animate()`, no sprite sheets): pop up out of the ground on spawn, bounce and rock while walking (faster walkers step faster), breathe while fighting, lean back before each hit, then lunge (melee) or kick back and fire a small glowing shot (range 130+). Every hit shows a spark (cyan for Echoes, red for Nullborn). Knockback is a backwards hop, death is a topple and fade, and AERIAL units float up and down. Only the picture moves; the name and HP bar stay still. Damage timing is unchanged.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).
   - `AERIAL` enemies are drawn 45 px above the lane. Only Echoes with `hitsAir: true` in `echoes.json` (Rangers, Blasters, Wren Halley) can target them; other Echoes walk under them. AERIAL enemies still attack ground Echoes and the Ark.

@@ -7,6 +7,15 @@
 //   ATTACK    → stands still and hits the target every atkSpeed seconds
 //   KNOCKBACK → pushed back down the lane for a moment (can't attack)
 //   DIE       → fades out and is removed
+//
+// Animations (same for both armies; each side faces its own way):
+//   spawn      → pops up out of the ground
+//   WALK       → bounces and rocks from foot to foot
+//   ATTACK     → leans back, then lunges forward (melee) or kicks back while firing a shot (ranged)
+//   hit        → white flash + a small spark where the blow lands
+//   KNOCKBACK  → hops backwards, tilted back
+//   DIE        → topples over, sinks and fades
+// They only move the picture (body). The name and HP bar stay still so they are easy to read.
 
 const WIDTH = 40;
 const HEIGHT = 56;
@@ -14,6 +23,8 @@ const KNOCKBACK_DISTANCE = 60;  // pixels pushed back
 const KNOCKBACK_TIME = 0.35;    // seconds the push lasts
 const WIND_UP = 0.3;            // seconds before the first hit after stopping
 const FLY_HEIGHT = 45;          // AERIAL units are drawn this many pixels above the ground
+const ATTACK_ANIM_TIME = 0.25;  // seconds the lunge / recoil lasts
+const RANGED = 130;             // units with range at least this far shoot instead of lunging
 
 export default class Unit {
   constructor(scene, stats, side, x, groundY) {
@@ -35,6 +46,8 @@ export default class Unit {
     this.attackTimer = WIND_UP;
     this.knockbackTimer = 0;
     this.flashTimer = 0;
+    this.animTime = Math.random() * 10; // random start so units don't all step in sync
+    this.attackAnim = 0;                // > 0 while the attack lunge / recoil plays
 
     // HP values where a knockback happens.
     // Example: knockbacks = 3 → pushed back at 2/3 HP and 1/3 HP (the 3rd "knockback" is death).
@@ -56,6 +69,15 @@ export default class Unit {
     } else {
       this.body = scene.add.rectangle(x, y, WIDTH, HEIGHT, this.color);
     }
+    // Remember the picture's normal position and size; the animations move around these.
+    this.baseY = this.body.y;
+    this.baseScaleX = this.body.scaleX;
+    this.baseScaleY = this.body.scaleY;
+    // Turn and squash around the feet, not the middle (so a bounce looks like a step).
+    this.body.setOrigin(0.5, 0.9);
+    this.baseY += this.body.displayHeight * 0.4;
+    this.body.y = this.baseY;
+    this.spawnTimer = 0.3;              // spawn pop-in: grows from the ground for this long
     this.label = scene.add.text(x, y - 46, stats.name, {
       fontFamily: 'Segoe UI, sans-serif',
       fontSize: '12px',
@@ -76,7 +98,10 @@ export default class Unit {
   update(dt, target, distance) {
     if (!this.isAlive()) return;
 
+    this.animTime += dt;
     if (this.flashTimer > 0) this.flashTimer -= dt;
+    if (this.attackAnim > 0) this.attackAnim -= dt;
+    if (this.spawnTimer > 0) this.spawnTimer -= dt;
 
     // MUTANT enemies heal a little every second.
     if (this.stats.regen) {
@@ -114,6 +139,48 @@ export default class Unit {
       damage *= bonus.damage;
     }
     target.takeDamage(damage);
+    this.attackAnim = ATTACK_ANIM_TIME;
+    this.showHitEffect(target);
+  }
+
+  // Draw the attack on screen: a shot flying to the target (ranged) and a spark where it lands.
+  // This is only for looks; the damage above already happened.
+  showHitEffect(target) {
+    const scene = this.scene;
+    // Where the blow lands: the middle of the target's picture (bases use their box).
+    const targetBody = target.body || target.box;
+    const sparkX = target.x - this.dir * 12;
+    const sparkY = targetBody.getCenter().y;
+    const sparkColor = this.side === 'player' ? 0x7fe3ff : 0xff4f5e; // cyan Echoes, red Nullborn
+
+    const makeSpark = () => {
+      const spark = scene.add.circle(sparkX, sparkY, 6, sparkColor).setDepth(10000);
+      scene.tweens.add({
+        targets: spark,
+        scale: 2.4,
+        alpha: 0,
+        duration: 180,
+        onComplete: () => spark.destroy(),
+      });
+    };
+
+    if (this.stats.range >= RANGED) {
+      // Ranged: a small glowing shot flies from the unit to the target.
+      const startY = this.body.getCenter().y;
+      const shot = scene.add.circle(this.x + this.dir * 20, startY, 4, sparkColor).setDepth(10000);
+      scene.tweens.add({
+        targets: shot,
+        x: sparkX,
+        y: sparkY,
+        duration: 150,
+        onComplete: () => {
+          shot.destroy();
+          makeSpark();
+        },
+      });
+    } else {
+      makeSpark();
+    }
   }
 
   takeDamage(amount) {
@@ -148,7 +215,15 @@ export default class Unit {
     this.state = 'DIE';
     this.hp = 0;
     this.draw();
-    // Fade out, then remove the shapes from the game.
+    // Topple over backwards and sink a little...
+    this.scene.tweens.add({
+      targets: this.body,
+      angle: -this.dir * 80,
+      y: this.baseY + 8,
+      duration: 400,
+      ease: 'Quad.easeIn',
+    });
+    // ...while everything fades out, then remove the shapes from the game.
     this.scene.tweens.add({
       targets: this.parts,
       alpha: 0,
@@ -159,7 +234,8 @@ export default class Unit {
 
   // Copy the current values onto the shapes on screen.
   draw() {
-    this.body.x = this.x;
+    this.animate();
+    this.label.x = this.x;
     this.label.x = this.x;
     this.hpBarBack.x = this.x;
     this.hpBar.x = this.x - WIDTH / 2;
@@ -172,5 +248,70 @@ export default class Unit {
     } else {
       this.body.setFillStyle(flashing ? 0xffffff : this.color);
     }
+  }
+
+  // Work out where the picture should be this frame: offset, tilt and squash.
+  animate() {
+    if (!this.isAlive()) {
+      // Dead: the death tween in die() moves the picture now.
+      this.body.x = this.x;
+      return;
+    }
+    const t = this.animTime;
+    let offsetX = 0;
+    let offsetY = 0;
+    let angle = 0;     // degrees; positive leans forward for the player, so multiply by dir
+    let squash = 0;    // > 0 = shorter and wider, < 0 = taller and thinner
+
+    if (this.state === 'WALK') {
+      // Faster walkers take faster steps.
+      const stepSpeed = 6 + this.stats.moveSpeed * 0.08;
+      const step = Math.sin(t * stepSpeed);
+      offsetY = -Math.abs(step) * 4;       // a little hop on every step
+      angle = step * 6;                    // rock from one foot to the other
+      squash = (1 - Math.abs(step)) * 0.06; // squash when the foot lands
+    } else if (this.state === 'ATTACK') {
+      // Breathe while waiting between hits.
+      squash = Math.sin(t * 4) * 0.03;
+      if (this.attackAnim > 0) {
+        // 0 → 1 → 0 over the attack: the hit is at the start, so it snaps out and eases back.
+        const p = this.attackAnim / ATTACK_ANIM_TIME;
+        const push = Math.sin(p * Math.PI * 0.5);
+        if (this.stats.range >= RANGED) {
+          offsetX = -this.dir * 6 * push;  // ranged: kick back from the shot
+          angle = -this.dir * 6 * push;
+        } else {
+          offsetX = this.dir * 14 * push;  // melee: lunge into the target
+          angle = this.dir * 12 * push;
+          squash = -0.08 * push;
+        }
+      } else if (this.attackTimer < 0.15) {
+        // Wind-up: lean back just before the next hit.
+        offsetX = -this.dir * 4;
+        angle = -this.dir * 6;
+        squash = 0.05;
+      }
+    } else if (this.state === 'KNOCKBACK') {
+      // Hop backwards in an arc, tilted back.
+      const p = 1 - this.knockbackTimer / KNOCKBACK_TIME; // 0 → 1
+      offsetY = -Math.sin(p * Math.PI) * 18;
+      angle = -this.dir * 20 * Math.sin(p * Math.PI);
+    }
+
+    // AERIAL units float up and down.
+    if (this.isFlying) offsetY += Math.sin(t * 3) * 4;
+
+    // Spawn pop-in: grow up out of the ground.
+    let grow = 1;
+    if (this.spawnTimer > 0) {
+      const p = 1 - this.spawnTimer / 0.3;   // 0 → 1
+      grow = Phaser.Math.Easing.Back.Out(p);
+    }
+
+    this.body.x = this.x + offsetX;
+    this.body.y = this.baseY + offsetY;
+    this.body.angle = angle;
+    this.body.scaleX = this.baseScaleX * (1 + squash) * grow;
+    this.body.scaleY = this.baseScaleY * (1 - squash) * grow;
   }
 }
