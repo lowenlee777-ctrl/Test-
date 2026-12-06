@@ -80,9 +80,10 @@ Science game project/
     │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage)
     │   ├── art/
     │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
-    │   │   └── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
+    │   │   ├── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
+    │   │   └── baseArt.js     ← SVG for the Ark, the Spire and the Frozen Harbor battle background
     │   ├── battle/
-    │   │   ├── Base.js        ← Ark / Spire (HP only)
+    │   │   ├── Base.js        ← Ark / Spire: picture + HP
     │   │   └── Unit.js        ← one fighter: WALK → ATTACK → KNOCKBACK → DIE, plus its animations
     │   └── scenes/
     │       ├── BootScene.js   ← loading
@@ -120,6 +121,7 @@ Science game project/
   - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Animations (both armies, code-only in `Unit.animate()`, no sprite sheets): pop up out of the ground on spawn, bounce and rock while walking (faster walkers step faster), breathe while fighting, lean back before each hit, then lunge (melee) or kick back and fire a small glowing shot (range 130+). Every hit shows a spark (cyan for Echoes, red for Nullborn). Knockback is a backwards hop, death is a topple and fade, and AERIAL units float up and down. Only the picture moves; the name and HP bar stay still. Damage timing is unchanged.
+  - Bases and background (`js/art/baseArt.js`, loaded in `BootScene` as `base-ark`, `base-spire`, `bg-frozen-harbor`): the Ark is a snowy research vault with a round vault door and a cyan signal antenna; the Spire is a jagged black tower with a red core and floating shards. Both flash white when hit. The background is one 2400×1380 picture stretched to the lane width, lined up with the ground line: the Echo (left) side has aurora, a working crane and cyan lamps; the middle has a frozen ship; the Nullborn (right) side has a red storm sky, a broken crane, red lights, crystals and cracked ice. The old plain ground stays behind it as a fallback.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).
   - `AERIAL` enemies are drawn 45 px above the lane. Only Echoes with `hitsAir: true` in `echoes.json` (Rangers, Blasters, Wren Halley) can target them; other Echoes walk under them. AERIAL enemies still attack ground Echoes and the Ark.

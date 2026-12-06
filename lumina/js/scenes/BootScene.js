@@ -2,6 +2,7 @@
 
 import { echoSvg } from '../art/echoArt.js';
 import { enemySvg } from '../art/enemyArt.js';
+import { arkSvg, spireSvg, backgroundSvg, ARK_SIZE, SPIRE_SIZE, BG_SIZE } from '../art/baseArt.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -27,6 +28,12 @@ export default class BootScene extends Phaser.Scene {
     this.load.json('stages', 'data/stages.json');
     this.load.json('battle', 'data/battle.json');
 
+    // The two bases and the battle background (js/art/baseArt.js), loaded the same way as the units.
+    // The bases are loaded at twice their size so they stay sharp when the battle is zoomed in.
+    this.loadSvg('base-ark', arkSvg(), ARK_SIZE.width * 2, ARK_SIZE.height * 2);
+    this.loadSvg('base-spire', spireSvg(), SPIRE_SIZE.width * 2, SPIRE_SIZE.height * 2);
+    this.loadSvg('bg-frozen-harbor', backgroundSvg(), BG_SIZE.width, BG_SIZE.height);
+
     // When echoes.json has finished loading, queue one picture per Echo.
     // The drawings live in js/art/echoArt.js as SVG text. We wrap each one in a
     // "blob" (a file that only exists in memory) so Phaser can load it like any image file.
@@ -49,6 +56,12 @@ export default class BootScene extends Phaser.Scene {
         this.load.svg(`enemy-${enemy.id}`, url, { width: 240, height: 240 });
       }
     });
+  }
+
+  // Load an SVG drawing (text) as a Phaser texture called "key", drawn at width x height pixels.
+  loadSvg(key, svg, width, height) {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    this.load.svg(key, url, { width, height });
   }
 
   create() {

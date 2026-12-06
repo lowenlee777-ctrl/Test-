@@ -10,6 +10,7 @@
 import Base from '../battle/Base.js';
 import Unit from '../battle/Unit.js';
 import { loadDeck } from '../deck.js';
+import { BG_SIZE } from '../art/baseArt.js';
 
 const GROUND_Y = 600;
 const FIELD_CAP = 50;          // max units on the lane (both sides together)
@@ -63,8 +64,19 @@ export default class BattleScene extends Phaser.Scene {
 
     // ----- Draw the lane -----
     // The ground is extra tall so zooming out never shows empty space under it.
-    this.add.rectangle(laneWidth / 2, GROUND_Y + 300, laneWidth, 600, 0x1c2128); // ground
-    this.add.rectangle(laneWidth / 2, GROUND_Y, laneWidth, 2, 0x3a4250);        // ground line
+    // Plain ground and ground line: only seen if the background picture is missing (depth -2 = behind it).
+    this.add.rectangle(laneWidth / 2, GROUND_Y + 300, laneWidth, 600, 0x1c2128).setDepth(-2); // ground
+    this.add.rectangle(laneWidth / 2, GROUND_Y, laneWidth, 2, 0x3a4250).setDepth(-2);        // ground line
+
+    // Background picture (js/art/baseArt.js): Echo side on the left, Nullborn side on the right.
+    // It is stretched to the lane's width, and its ground line is lined up with GROUND_Y.
+    // Depth -1 puts it behind everything else.
+    if (this.textures.exists('bg-frozen-harbor')) {
+      this.add.image(0, GROUND_Y - BG_SIZE.groundY, 'bg-frozen-harbor')
+        .setOrigin(0, 0)
+        .setDisplaySize(laneWidth, BG_SIZE.height)
+        .setDepth(-1);
+    }
 
     // ----- Bases -----
     this.ark = new Base(this, 'player', 150, GROUND_Y, this.stage.arkHp, 'Ark');
