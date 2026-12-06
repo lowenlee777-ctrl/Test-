@@ -8,14 +8,15 @@
 //   KNOCKBACK → pushed back down the lane for a moment (can't attack)
 //   DIE       → fades out and is removed
 //
-// Animations (same for both armies; each side faces its own way):
+// Animations: every character has its own walk, idle, attack, shot and death.
+// They are listed in js/battle/unitMotion.js (MOTIONS). Shared by everyone:
 //   spawn      → pops up out of the ground
-//   WALK       → bounces and rocks from foot to foot
-//   ATTACK     → leans back, then lunges forward (melee) or kicks back while firing a shot (ranged)
-//   hit        → white flash + a small spark where the blow lands
+//   hit        → white flash + a spark where the blow lands
 //   KNOCKBACK  → hops backwards, tilted back
-//   DIE        → topples over, sinks and fades
-// They only move the picture (body). The name and HP bar stay still so they are easy to read.
+// Each side faces its own way (enemies are mirrored with "dir").
+// Animations only move the picture (body). The name and HP bar stay still so they are easy to read.
+
+import { WALKS, IDLES, ATTACKS, SHOTS, DEATHS, motionFor, spark } from './unitMotion.js';
 
 const WIDTH = 40;
 const HEIGHT = 56;
@@ -48,6 +49,11 @@ export default class Unit {
     this.flashTimer = 0;
     this.animTime = Math.random() * 10; // random start so units don't all step in sync
     this.attackAnim = 0;                // > 0 while the attack lunge / recoil plays
+    this.motion = motionFor(stats.id);  // this character's personal moves (unitMotion.js)
+    this.stepSpeed = 6 + stats.moveSpeed * 0.08; // faster walkers take faster steps
+    this.lastStep = 0;                  // for footstep screen shake
+    this.trailTimer = 0;                // for the afterimage trail
+    this.groundY = groundY;
 
     // HP values where a knockback happens.
     // Example: knockbacks = 3 → pushed back at 2/3 HP and 1/3 HP (the 3rd "knockback" is death).
@@ -99,6 +105,7 @@ export default class Unit {
     if (!this.isAlive()) return;
 
     this.animTime += dt;
+    this.dt = dt;                       // remembered for the afterimage trail timer
     if (this.flashTimer > 0) this.flashTimer -= dt;
     if (this.attackAnim > 0) this.attackAnim -= dt;
     if (this.spawnTimer > 0) this.spawnTimer -= dt;
@@ -141,6 +148,7 @@ export default class Unit {
     target.takeDamage(damage);
     this.attackAnim = ATTACK_ANIM_TIME;
     this.showHitEffect(target);
+    if (this.motion.hitShake) this.scene.cameras.main.shake(90, 0.003);
   }
 
   // Draw the attack on screen: a shot flying to the target (ranged) and a spark where it lands.
@@ -149,37 +157,18 @@ export default class Unit {
     const scene = this.scene;
     // Where the blow lands: the middle of the target's picture (bases use their box).
     const targetBody = target.body || target.box;
-    const sparkX = target.x - this.dir * 12;
-    const sparkY = targetBody.getCenter().y;
-    const sparkColor = this.side === 'player' ? 0x7fe3ff : 0xff4f5e; // cyan Echoes, red Nullborn
-
-    const makeSpark = () => {
-      const spark = scene.add.circle(sparkX, sparkY, 6, sparkColor).setDepth(10000);
-      scene.tweens.add({
-        targets: spark,
-        scale: 2.4,
-        alpha: 0,
-        duration: 180,
-        onComplete: () => spark.destroy(),
-      });
-    };
+    const to = { x: target.x - this.dir * 12, y: targetBody.getCenter().y };
+    // Spark color: the character's own, or cyan for Echoes / red for Nullborn.
+    const color = this.motion.spark || (this.side === 'player' ? 0x7fe3ff : 0xff4f5e);
+    const land = () => spark(scene, to.x, to.y, color, this.motion.hitShake ? 10 : 6);
 
     if (this.stats.range >= RANGED) {
-      // Ranged: a small glowing shot flies from the unit to the target.
-      const startY = this.body.getCenter().y;
-      const shot = scene.add.circle(this.x + this.dir * 20, startY, 4, sparkColor).setDepth(10000);
-      scene.tweens.add({
-        targets: shot,
-        x: sparkX,
-        y: sparkY,
-        duration: 150,
-        onComplete: () => {
-          shot.destroy();
-          makeSpark();
-        },
-      });
+      // Ranged: fire this character's own kind of shot from just in front of it.
+      const from = { x: this.x + this.dir * 20, y: this.body.getCenter().y };
+      const shoot = SHOTS[this.motion.shot] || SHOTS.dot;
+      shoot(scene, from, to, color, land);
     } else {
-      makeSpark();
+      land();
     }
   }
 
@@ -215,14 +204,9 @@ export default class Unit {
     this.state = 'DIE';
     this.hp = 0;
     this.draw();
-    // Topple over backwards and sink a little...
-    this.scene.tweens.add({
-      targets: this.body,
-      angle: -this.dir * 80,
-      y: this.baseY + 8,
-      duration: 400,
-      ease: 'Quad.easeIn',
-    });
+    // This character's own death (topple, crumble, melt, explode, ...: see DEATHS in unitMotion.js)...
+    const death = DEATHS[this.motion.death] || DEATHS.topple;
+    death(this.scene, this);
     // ...while everything fades out, then remove the shapes from the game.
     this.scene.tweens.add({
       targets: this.parts,
@@ -235,7 +219,6 @@ export default class Unit {
   // Copy the current values onto the shapes on screen.
   draw() {
     this.animate();
-    this.label.x = this.x;
     this.label.x = this.x;
     this.hpBarBack.x = this.x;
     this.hpBar.x = this.x - WIDTH / 2;
@@ -250,56 +233,39 @@ export default class Unit {
     }
   }
 
-  // Work out where the picture should be this frame: offset, tilt and squash.
+  // Work out where the picture should be this frame: offset, tilt, squash and see-through.
+  // The pose comes from this character's moves in unitMotion.js.
   animate() {
     if (!this.isAlive()) {
       // Dead: the death tween in die() moves the picture now.
-      this.body.x = this.x;
       return;
     }
     const t = this.animTime;
-    let offsetX = 0;
-    let offsetY = 0;
-    let angle = 0;     // degrees; positive leans forward for the player, so multiply by dir
-    let squash = 0;    // > 0 = shorter and wider, < 0 = taller and thinner
+    const motion = this.motion;
+    let pose;
 
     if (this.state === 'WALK') {
-      // Faster walkers take faster steps.
-      const stepSpeed = 6 + this.stats.moveSpeed * 0.08;
-      const step = Math.sin(t * stepSpeed);
-      offsetY = -Math.abs(step) * 4;       // a little hop on every step
-      angle = step * 6;                    // rock from one foot to the other
-      squash = (1 - Math.abs(step)) * 0.06; // squash when the foot lands
+      pose = WALKS[motion.walk](t, this.stepSpeed);
+      this.footsteps();
+      this.leaveTrail();
     } else if (this.state === 'ATTACK') {
-      // Breathe while waiting between hits.
-      squash = Math.sin(t * 4) * 0.03;
+      const attack = ATTACKS[motion.attack];
       if (this.attackAnim > 0) {
-        // 0 → 1 → 0 over the attack: the hit is at the start, so it snaps out and eases back.
-        const p = this.attackAnim / ATTACK_ANIM_TIME;
-        const push = Math.sin(p * Math.PI * 0.5);
-        if (this.stats.range >= RANGED) {
-          offsetX = -this.dir * 6 * push;  // ranged: kick back from the shot
-          angle = -this.dir * 6 * push;
-        } else {
-          offsetX = this.dir * 14 * push;  // melee: lunge into the target
-          angle = this.dir * 12 * push;
-          squash = -0.08 * push;
-        }
+        // Right after a hit. p goes from 1 (the hit) to 0 (back to normal).
+        pose = attack.hit(this.attackAnim / ATTACK_ANIM_TIME);
       } else if (this.attackTimer < 0.15) {
-        // Wind-up: lean back just before the next hit.
-        offsetX = -this.dir * 4;
-        angle = -this.dir * 6;
-        squash = 0.05;
+        // Getting ready just before the next hit.
+        pose = attack.windUp();
+      } else {
+        // Waiting between hits. Flyers keep flying (their idle is a walk name).
+        const idle = IDLES[motion.idle] || WALKS[motion.idle];
+        pose = idle(t, this.stepSpeed);
       }
-    } else if (this.state === 'KNOCKBACK') {
-      // Hop backwards in an arc, tilted back.
+    } else {
+      // KNOCKBACK: hop backwards in an arc, tilted back. Same for everyone.
       const p = 1 - this.knockbackTimer / KNOCKBACK_TIME; // 0 → 1
-      offsetY = -Math.sin(p * Math.PI) * 18;
-      angle = -this.dir * 20 * Math.sin(p * Math.PI);
+      pose = { x: 0, y: -Math.sin(p * Math.PI) * 18, angle: -20 * Math.sin(p * Math.PI), squash: 0, alpha: 1 };
     }
-
-    // AERIAL units float up and down.
-    if (this.isFlying) offsetY += Math.sin(t * 3) * 4;
 
     // Spawn pop-in: grow up out of the ground.
     let grow = 1;
@@ -308,10 +274,39 @@ export default class Unit {
       grow = Phaser.Math.Easing.Back.Out(p);
     }
 
-    this.body.x = this.x + offsetX;
-    this.body.y = this.baseY + offsetY;
-    this.body.angle = angle;
-    this.body.scaleX = this.baseScaleX * (1 + squash) * grow;
-    this.body.scaleY = this.baseScaleY * (1 - squash) * grow;
+    // Poses are written for a unit facing right, so multiply x and angle by dir to mirror enemies.
+    this.body.x = this.x + pose.x * this.dir;
+    this.body.y = this.baseY + pose.y;
+    this.body.angle = pose.angle * this.dir;
+    this.body.scaleX = this.baseScaleX * (1 + pose.squash) * grow;
+    this.body.scaleY = this.baseScaleY * (1 - pose.squash) * grow;
+    this.body.alpha = pose.alpha;
+  }
+
+  // Heavy walkers (footShake) shake the screen a little on every step.
+  footsteps() {
+    if (!this.motion.footShake) return;
+    // The stomp walk lands a foot every time sin(t * speed * 0.7) passes 0, i.e. every π / (speed * 0.7) seconds.
+    const step = Math.floor((this.animTime * this.stepSpeed * 0.7) / Math.PI);
+    if (step !== this.lastStep) {
+      this.lastStep = step;
+      this.scene.cameras.main.shake(70, 0.0015);
+    }
+  }
+
+  // Fast units (trail) leave fading copies of their picture behind them.
+  leaveTrail() {
+    if (!this.motion.trail || !this.hasArt) return;
+    this.trailTimer -= this.dt;
+    if (this.trailTimer > 0) return;
+    this.trailTimer = 0.06;
+    const ghost = this.scene.add.image(this.body.x, this.body.y, this.body.texture.key)
+      .setOrigin(this.body.originX, this.body.originY)
+      .setScale(this.body.scaleX, this.body.scaleY)
+      .setAngle(this.body.angle)
+      .setTintFill(0x7fe3ff)
+      .setAlpha(0.35)
+      .setDepth(this.body.depth - 1);
+    this.scene.tweens.add({ targets: ghost, alpha: 0, duration: 200, onComplete: () => ghost.destroy() });
   }
 }
