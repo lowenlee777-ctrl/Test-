@@ -2,7 +2,7 @@
 // You can bring at most "deckSize" Echoes (battle.json, 5 for now). Only these can be deployed in battle.
 //
 // Top:    the deck slots. Tap a filled slot to take that Echo out.
-// Middle: every Echo. Tap one to add it to the deck (or take it out again).
+// Middle: every Echo you own, 18 per page. Tap one to add it to the deck (or take it out again).
 // Bottom: details of the Echo under the mouse, and the Back / Save buttons.
 
 import { loadDeck, saveDeck, playableEchoes } from '../deck.js';
@@ -11,7 +11,8 @@ import { playMenuMusic } from '../music.js';
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
 const PANEL = 0x1e2633;
-const PICKED = 0x24405a;  // card background when the Echo is in the deck
+const PICKED = 0x24405a;
+const PAGE_SIZE = 18;      // Echoes per roster page (2 rows of 9)  // card background when the Echo is in the deck
 // Card frame color for each rarity (same as the battle cards). Ancient cycles through colors.
 const RARITY_COLORS = { common: 0x9aa4b1, rare: 0x4f8fff, epic: 0xa774ff, legendary: 0xf2b84b };
 
@@ -23,8 +24,9 @@ export default class DeckScene extends Phaser.Scene {
   create() {
     playMenuMusic(this);   // same song as the title screen, it just keeps going
 
-    // Only unlocked Echoes (the rest are waiting in the Genesis Pod gacha).
-    this.echoes = playableEchoes(this.cache.json.get('echoes').echoes);
+    // Only the Echoes the player owns (tutorial starters, stage unlocks and Genesis Pod pulls).
+    this.echoes = playableEchoes(this);
+    this.page = 0;   // which page of the roster is showing (18 Echoes per page)
     this.deckSize = this.cache.json.get('battle').deckSize;
     this.picked = loadDeck(this);   // Echo ids in the deck, in order
 
@@ -34,9 +36,10 @@ export default class DeckScene extends Phaser.Scene {
 
     this.createSlots();
     this.createRoster();
+    this.createPager();
 
     // Details of the Echo under the mouse.
-    this.info = this.text(640, 590, 'Point at an Echo to see its stats.', 15, '#c9d3dd', 1100);
+    this.info = this.text(640, 602, 'Point at an Echo to see its stats.', 15, '#c9d3dd', 1100);
 
     // Short message for mistakes, e.g. "Deck is full".
     this.message = this.text(640, 662, '', 16, '#ff7a7a');
@@ -99,7 +102,7 @@ export default class DeckScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------------------
-  // All Echoes (middle): 2 rows of 9 cards
+  // Owned Echoes (middle): one page = 2 rows of 9 cards
   // ---------------------------------------------------------------------------
 
   createRoster() {
@@ -109,7 +112,16 @@ export default class DeckScene extends Phaser.Scene {
     const perRow = 9;
     const startX = (1280 - (perRow * width + (perRow - 1) * gap)) / 2 + width / 2;
 
-    this.cards = this.echoes.map((echo, i) => {
+    // Remove the cards of the page we were on before.
+    if (this.cards) {
+      this.cards.forEach((card) => {
+        card.parts.forEach((part) => part.destroy());
+        card.badge.destroy();
+      });
+    }
+
+    const pageEchoes = this.echoes.slice(this.page * PAGE_SIZE, (this.page + 1) * PAGE_SIZE);
+    this.cards = pageEchoes.map((echo, i) => {
       const x = startX + (i % perRow) * (width + gap);
       const y = 320 + Math.floor(i / perRow) * (height + 12);
 
@@ -131,6 +143,23 @@ export default class DeckScene extends Phaser.Scene {
 
       return { echo, bg, parts, badge };
     });
+  }
+
+  // Page buttons under the roster (only when there is more than one page).
+  createPager() {
+    const pages = Math.ceil(this.echoes.length / PAGE_SIZE);
+    if (pages <= 1) return;
+    const pageText = this.text(640, 548, '', 16, '#8a94a6');
+    const show = () => pageText.setText(`Page ${this.page + 1} / ${pages}   (${this.echoes.length} Echoes)`);
+    const turn = (step) => {
+      this.page = (this.page + step + pages) % pages;
+      this.createRoster();
+      this.refresh();
+      show();
+    };
+    this.button(470, 548, 90, 44, '◀', () => turn(-1));
+    this.button(810, 548, 90, 44, '▶', () => turn(1));
+    show();
   }
 
   // ---------------------------------------------------------------------------

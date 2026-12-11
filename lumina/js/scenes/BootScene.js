@@ -27,6 +27,8 @@ export default class BootScene extends Phaser.Scene {
     this.load.json('quiz', 'data/quiz_questions.json');
     this.load.json('stages', 'data/stages.json');
     this.load.json('battle', 'data/battle.json');
+    this.load.json('gacha', 'data/gacha.json');        // Genesis Pod rates and costs
+    this.load.json('tutorial', 'data/tutorial.json');  // new-player starters and tutorial
 
     // Battle music (made by tools/make_battle_theme.py).
     this.load.audio('bgm-battle', 'assets/audio/battle_theme.wav');

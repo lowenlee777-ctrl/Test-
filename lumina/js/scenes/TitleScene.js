@@ -1,8 +1,13 @@
 // TitleScene — the first screen the player sees (placeholder for now).
-// Two buttons: Start (goes to Stage 1-1) and Deck (opens DeckScene to pick your Echoes).
-// Below them, the pictures of the Echoes in your current deck.
+// Buttons: Start, Deck (pick your Echoes) and Genesis Pod (summon new Echoes).
+// Start follows the new-player tutorial (js/player.js → tutorial):
+//   'battle' → the guided tutorial battle (Stage 0-1)
+//   'summon' → the guided first Genesis Pod pull
+//   'done'   → Stage 1-1
+// Below the buttons, the pictures of the Echoes in your current deck.
 
 import { loadDeck } from '../deck.js';
+import { loadPlayer } from '../player.js';
 import { playMenuMusic } from '../music.js';
 
 const FONT = 'Segoe UI, sans-serif';
@@ -22,11 +27,35 @@ export default class TitleScene extends Phaser.Scene {
     playMenuMusic(this);
 
     // Game title
-    this.add.text(cx, 200, 'LAST SIGNAL', { fontFamily: FONT, fontSize: '72px', color: '#e6e6e6' }).setOrigin(0.5);
+    this.add.text(cx, 180, 'LAST SIGNAL', { fontFamily: FONT, fontSize: '72px', color: '#e6e6e6' }).setOrigin(0.5);
 
-    // For now Start goes straight to Stage 1-1. Later it will go to the WorldMapScene.
-    const start = this.button(cx, 340, 'Start', () => this.scene.start('BattleScene', { stageId: '1-1' }));
-    this.button(cx, 420, 'Deck', () => this.scene.start('DeckScene'));
+    const player = loadPlayer(this);
+    const tutorialStage = this.cache.json.get('tutorial').stageId;
+
+    // Start: the tutorial first, then Stage 1-1. Later it will go to the WorldMapScene.
+    let startLabel = 'Start';
+    let startAction = () => this.scene.start('BattleScene', { stageId: '1-1' });
+    if (player.tutorial === 'battle') {
+      startLabel = 'Start tutorial';
+      startAction = () => this.scene.start('BattleScene', { stageId: tutorialStage });
+    } else if (player.tutorial === 'summon') {
+      startLabel = 'Continue tutorial';
+      startAction = () => this.scene.start('SummonScene');
+    }
+    const start = this.button(cx, 310, startLabel, startAction);
+    this.button(cx, 385, 'Deck', () => this.scene.start('DeckScene'));
+
+    // The Genesis Pod opens after the tutorial battle.
+    const podOpen = player.tutorial !== 'battle';
+    const pod = this.button(cx, 460, podOpen ? 'Genesis Pod' : 'Genesis Pod (after tutorial)', () => {
+      if (podOpen) this.scene.start('SummonScene');
+    });
+    if (!podOpen) pod.setAlpha(0.4).setFontSize(18);
+
+    // Signal Shards (top left).
+    this.add.rectangle(36, 50, 16, 16, 0x7fe3ff).setAngle(45);
+    this.add.text(56, 50, `${player.shards} Signal Shards`, { fontFamily: FONT, fontSize: '20px', color: '#7fe3ff' })
+      .setOrigin(0, 0.5);
 
     // Tween = a smooth animation. This makes the Start label fade in and out forever.
     this.tweens.add({ targets: start, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
@@ -82,16 +111,16 @@ export default class TitleScene extends Phaser.Scene {
   showDeck(cx) {
     const deck = loadDeck(this);
     const deckSize = this.cache.json.get('battle').deckSize;
-    this.add.text(cx, 520, `Your deck (${deck.length} / ${deckSize})`, { fontFamily: FONT, fontSize: '16px', color: '#8a94a6' })
+    this.add.text(cx, 535, `Your deck (${deck.length} / ${deckSize})`, { fontFamily: FONT, fontSize: '16px', color: '#8a94a6' })
       .setOrigin(0.5);
 
     const size = 64;
     const gap = 12;
     deck.forEach((id, i) => {
       const x = cx + (i - (deck.length - 1) / 2) * (size + gap);
-      this.add.rectangle(x, 585, size, size, PANEL).setStrokeStyle(1, 0x3a4250);
+      this.add.rectangle(x, 600, size, size, PANEL).setStrokeStyle(1, 0x3a4250);
       if (this.textures.exists(`echo-${id}`)) {
-        this.add.image(x, 585, `echo-${id}`).setDisplaySize(size - 6, size - 6);
+        this.add.image(x, 600, `echo-${id}`).setDisplaySize(size - 6, size - 6);
       }
     });
   }

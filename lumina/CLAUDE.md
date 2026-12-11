@@ -45,13 +45,13 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 | Scene | Covers | Status |
 | --- | --- | --- |
 | `BootScene` | Loads assets and JSON data, loading bar | Started (placeholder) |
-| `TitleScene` | Title screen, save check | Start and Deck buttons, shows the current deck |
+| `TitleScene` | Title screen, save check | Start (follows the tutorial), Deck and Genesis Pod buttons, shards, current deck |
 | `WorldMapScene` | Chapters, stage select, stars, enemy scouting | Not started |
-| `DeckScene` | Roster, deck slots, Bonds, Deck Power | Pick up to 5 Echoes (no Bonds or Deck Power yet) |
+| `DeckScene` | Roster, deck slots, Bonds, Deck Power | Pick up to 5 owned Echoes, 18 per page (no Bonds or Deck Power yet) |
 | `BattleScene` | Lane, bases, units, combat, P Cannon | Basics working (no P Cannon) |
 | `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Working (no Reactor Upgrade yet) |
 | `ResultScene` | Win / lose screen: stars, stats, rewards or tips (extra, not in the GAME_DESIGN scene map) | Working (rewards not saved) |
-| `SummonScene` | Genesis Pod reveal sequence | Not started |
+| `SummonScene` | Genesis Pod reveal sequence | Working: 6-step reveal, ×1 / ×10 / daily free pull, skip, pity (saved in the browser until Supabase) |
 | `GrowthScene` | Level, Ascension, Skill, Memory Files, Ark Research | Not started |
 
 ---
@@ -77,7 +77,9 @@ Science game project/
     ├── style.css              ← page styles, phone touch settings, landscape-only overlay
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
-    │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage), playableEchoes (unlocked only)
+    │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage), playableEchoes (owned only)
+    │   ├── player.js          ← player save: shards, owned Echoes, fragments, pity, tutorial step, starter unlocks
+    │   ├── gacha.js           ← Genesis Pod rolls: rates, pity, 10-pull guarantee, duplicates → fragments
     │   ├── music.js           ← playMenuMusic / stopMenuMusic (Title and Deck background music)
     │   ├── art/
     │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
@@ -94,10 +96,13 @@ Science game project/
     │       ├── TitleScene.js  ← title screen: Start (→ Stage 1-1) and Deck buttons
     │       ├── DeckScene.js   ← pick which Echoes go into the deck
     │       ├── BattleScene.js ← lane battle + battle state (energy, cooldowns)
-    │       ├── BattleUIScene.js ← HUD: energy bar, unit cards, quiz
-    │       └── ResultScene.js ← win / lose screen
+    │       ├── BattleUIScene.js ← HUD: energy bar, unit cards, quiz, tutorial tips
+    │       ├── ResultScene.js ← win / lose screen, saves shards and starter unlocks
+    │       └── SummonScene.js ← Genesis Pod: shards in, radar, lock-on, build, breakthrough, reveal card
     ├── data/
-    │   ├── battle.json         ← energy and quiz rules (rewards, timer, lockout, streak)
+    │   ├── battle.json         ← energy and quiz rules (rewards, timer, lockout, streak), deck size
+    │   ├── gacha.json          ← Genesis Pod costs, rates, pity, fragments, starting shards
+    │   ├── tutorial.json       ← new-player starters, tutorial stage, starter unlock order
     │   ├── stages.json         ← stage HP values and enemy spawn schedule
     │   ├── echoes.json         ← Echo stats (player units)
     │   ├── enemies.json        ← Nullborn enemy stats and traits
@@ -118,7 +123,7 @@ Science game project/
 - First data files (draft numbers), loaded in `BootScene`:
   - `echoes.json`: 18 Echoes. The first 3 were Scrap Sentinel, Volt Boxer and Lens. 15 more were added from the Echo concept roster: Pebble, Gel Guard, Ferra, Kit Ampere, Torch Rhee, Sable Mach, Parabola, Prism, Doppler, Thermite Maru, Aurora, Medic Osmo, Catalyst, Tectonic, Wren Halley (Ancient). Each has a `skill` (text only, not in the battle code yet).
   - `enemies.json`: 10 Nullborn. `MECH`: Rust Drone, Scrap Hound, Siege Walker. `MUTANT` (regenerates): Frost Mutant, Rot Crawler, Brine Brute. `VOID`: Static Wisp, Null Shade. `AERIAL`: Gull Drone, Snow Moth. All 10 spawn in Stage 1-1.
-  - **Genesis Pod roster (for the future gacha, not playable yet):** 40 more Echoes in `echoes.json` (14 Common, 12 Rare, 9 Epic, 4 Legendary, 1 Ancient: Cosma) across all 6 roles, each built on a different science idea (buoyancy, honeycomb hexagons, cavitation, polarization, half-life, the expanding universe, ...). They have `"unlocked": false` and a `science` field. `playableEchoes()` in `deck.js` hides them: the Deck screen shows only the 18 starters and `loadDeck()` drops locked ids. 40 more Nullborn in `enemies.json` (10 each of `MECH`, `MUTANT`, `VOID`, `AERIAL`), not in `stages.json` yet. All 80 have their own drawing (`echoArtGacha.js`, `enemyArtGacha.js`) and their own `MOTIONS` entry; BootScene loads all 108 textures.
+  - **Genesis Pod roster (for the future gacha, not playable yet):** 40 more Echoes in `echoes.json` (14 Common, 12 Rare, 9 Epic, 4 Legendary, 1 Ancient: Cosma) across all 6 roles, each built on a different science idea (buoyancy, honeycomb hexagons, cavitation, polarization, half-life, the expanding universe, ...). They have `"unlocked": false` (= Genesis Pod only), a `science` field and `firstWords` (shown on the reveal card). 40 more Nullborn in `enemies.json` (10 each of `MECH`, `MUTANT`, `VOID`, `AERIAL`), not in `stages.json` yet. All 80 have their own drawing (`echoArtGacha.js`, `enemyArtGacha.js`) and their own `MOTIONS` entry; BootScene loads all 108 textures.
   - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
@@ -143,16 +148,30 @@ Science game project/
   - Title page: Full screen button (only where the browser supports it, so not on iPhone Safari). It also asks the phone to lock to landscape.
   - Battle zoom buttons are bigger (64×52) so they are easy to tap.
 
+- New-player tutorial and ownership (`js/player.js`, `data/tutorial.json`, saved in `localStorage` as `lastSignal.player` until Supabase):
+  - A new player owns only **Pebble and Kit Ampere** and starts with 3,000 Signal Shards (`gacha.json` → `startShards`).
+  - Title → **Start tutorial** = Stage 0-1 "First Signal" (`type: "tutorial"` in `stages.json`: Spire 600 HP, 4 Rust Drones and 1 Frost Mutant). `BattleUIScene` shows a yellow tip box and a bobbing arrow; each tip waits for the action: welcome → ENERGY bar → deploy Pebble → open QUIZ → pick → answer → deploy Kit Ampere → destroy the Spire.
+  - Winning it → **Continue: Genesis Pod** → a guided free first pull (at least Rare) → tutorial done; Start now opens Stage 1-1. The Genesis Pod button is greyed out until the tutorial battle is won.
+  - Every stage win (tutorial included) adds the next 2 of the other 16 starters (`starterUnlocks` order: Volt Boxer, Parabola, Torch Rhee, ...) and saves the stage's Signal Shards. The result screen shows who joined. A new Echo goes straight into the deck if there is a free slot.
+  - Start over as a new player: in the browser console, `localStorage.removeItem('lastSignal.player'); localStorage.removeItem('lastSignal.deck')`, then reload.
+
+- Genesis Pod (`SummonScene`, `js/gacha.js`, `data/gacha.json`, GAME_DESIGN.md §7):
+  - Pool: only the 40 Echoes with `"unlocked": false`. Rates 52 / 33 / 12 / 2.7 / 0.3 %, Legendary guaranteed on the 80th pull without one (Legendary or Ancient resets it), every 10-pull has an Epic or better, duplicates give Echo Fragments (5 / 10 / 20 / 50 / 80). Rates window on the screen.
+  - Buttons: Free pull (1 per day), Pull ×1 (300 shards), Pull ×10 (3,000). The pull is paid, rolled and saved before the animation starts.
+  - Reveal, per pull: shards fly into the Pod → radar sweep in the rarity's color (grey, blue, purple, gold, rainbow) → lock-on (Legendary+: screen shake, menu music stops) → the silhouette is built in 1–5 layers → Legendary/Ancient: glass cracks, white flash and a name banner → reveal card (picture, rarity, role, science idea, first words, NEW or +fragments). 10-pulls end with a summary of all 10.
+  - Skip skips everything except a NEW Legendary or Ancient (the first one always plays in full).
+  - No sound effects or intro videos yet; the Pod and effects are drawn with Phaser shapes, particles, tweens, camera shake/flash and WebGL glow.
+
 - Deck (`TitleScene` → `DeckScene`):
-  - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8) and `defaultDeck` (Pebble, Kit Ampere, Volt Boxer, Torch Rhee, Parabola).
-  - Deck screen: 5 slots on top and the 18 unlocked Echoes below. Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
-  - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), not Supabase yet. `loadDeck()` drops unknown ids and duplicates, and cuts it to `deckSize`.
+  - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8). Until the player saves a deck, the deck is their owned Echoes in the order they got them.
+  - Deck screen: 5 slots on top and the Echoes the player owns below, 18 per page (◀ ▶ under the cards when there is more than one page). Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
+  - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), not Supabase yet. `loadDeck()` drops Echoes the player doesn't own and duplicates, and cuts it to `deckSize`.
   - The title page shows the current deck's pictures.
 
 - `ResultScene` (launched by `BattleScene.endBattle()` over the frozen battle):
   - Stars: clear · Ark above 50% HP · stage challenge (`challenge` in `stages.json`, now "clear in under 2:00"). Earned stars pop in one by one.
   - Stats: time, enemies defeated, Echoes deployed, quiz correct/answered and energy earned.
-  - Win shows `rewards` and a loss shows `lossRewards`. These are display only and not saved until Supabase.
+  - Win shows `rewards` and a loss shows `lossRewards`. Only Signal Shards are saved (in the browser); the rest is display only until Supabase.
   - A loss shows up to 3 tips: enemy traits no deck Echo counters (`traits` in `enemies.json`), low quiz accuracy, too few deploys.
   - Retry restarts the stage, and Title goes back to the title screen.
 
@@ -161,7 +180,8 @@ Science game project/
   - Menus: `menu_theme.mp3` (`bgm-menu`) plays on the Title and Deck screens and keeps going between them (`js/music.js`); it stops when a battle starts. Made with ACE-Step 1.5 (`tools/make_ost_acestep.py`, seed 7); `ost_science_march_seed7.wav` is the full-quality original.
 
 ### Next Up
-- Genesis Pod (`SummonScene`): unlock the 40 locked Echoes through the gacha (set them playable per player, not in `echoes.json`). Put the 40 new Nullborn into new stages.
+- Move the player save (shards, roster, pity, summons) to Supabase with server-side pulls (GAME_DESIGN.md §12). Featured banners, Echo Fragments use (Ascension), sound effects and Legendary intro clips for the Pod.
+- Put the 40 new Nullborn into new stages. Stage 1-1 may be hard with only the first few starters: playtest.
 - Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.
 - Echo skills, `area` attacks and healing (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
 - More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").

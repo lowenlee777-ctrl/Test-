@@ -5,7 +5,11 @@
 // Win:  title → 3 stars pop in one by one → battle stats → rewards
 // Loss: title → empty stars → battle stats → tips (what to change next time)
 //
-// Rewards are only SHOWN for now. Saving them needs Supabase (GAME_DESIGN.md §12).
+// On a win, Signal Shards are saved (in the browser, js/player.js) and the next starter Echoes join
+// (data/tutorial.json → starterUnlocks). The other rewards are only SHOWN until Supabase is added.
+// After the tutorial battle (stage type 'tutorial') the only button is Continue → the Genesis Pod.
+
+import { loadPlayer, savePlayer, unlockNextStarters } from '../player.js';
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -25,6 +29,8 @@ export default class ResultScene extends Phaser.Scene {
 
   create(result) {
     this.result = result;
+    this.isTutorial = this.scene.get('BattleScene').stage.type === 'tutorial';
+    this.joined = result.won ? this.saveWin() : [];
     const { width, height } = this.scale;
     const cx = width / 2;
 
@@ -45,12 +51,23 @@ export default class ResultScene extends Phaser.Scene {
     this.createStats(cx, 305);
 
     if (result.won) {
-      this.createRewards(cx, 420, 'REWARDS', result.rewards);
+      this.createRewards(cx, 395, 'REWARDS', result.rewards);
     } else {
       this.createTips(cx, 385);
     }
 
     this.createButtons(cx, 635);
+  }
+
+  // Save what a win gives: Signal Shards, the next starter Echoes, and tutorial progress.
+  // Returns the Echoes that joined.
+  saveWin() {
+    const player = loadPlayer(this);
+    player.shards += this.result.rewards.signalShards || 0;
+    if (this.isTutorial && player.tutorial === 'battle') player.tutorial = 'summon';
+    savePlayer(this, player);
+    const echoes = this.cache.json.get('echoes').echoes;
+    return unlockNextStarters(this, player).map((id) => echoes.find((echo) => echo.id === id));
   }
 
   text(x, y, value, size, color = '#e6e6e6', wrapWidth = 0) {
@@ -100,7 +117,15 @@ export default class ResultScene extends Phaser.Scene {
     this.text(cx, y, heading, 20, '#8a94a6');
     const items = Object.entries(rewards).map(([key, amount]) => `+${amount}  ${REWARD_NAMES[key] || key}`);
     this.text(cx, y + 50, items.join('        '), 22);
-    this.text(cx, y + 95, '(Rewards are not saved yet — that comes with Supabase.)', 14, '#6b7383');
+    this.text(cx, y + 88, '(Signal Shards are saved. The other rewards come with Supabase.)', 14, '#6b7383');
+    if (this.joined.length > 0) {
+      const names = this.joined.map((echo) => echo.name).join(' and ');
+      this.text(cx, y + 130, `New Echoes joined: ${names}!`, 20, '#ffd84f');
+      this.joined.forEach((echo, i) => {
+        const x = cx + (i - (this.joined.length - 1) / 2) * 80;
+        if (this.textures.exists(`echo-${echo.id}`)) this.add.image(x, y + 172, `echo-${echo.id}`).setDisplaySize(60, 60);
+      });
+    }
   }
 
   createTips(cx, y) {
@@ -120,6 +145,14 @@ export default class ResultScene extends Phaser.Scene {
   }
 
   createButtons(cx, y) {
+    // After winning the tutorial battle: on to the guided first summon.
+    if (this.isTutorial && this.result.won) {
+      this.button(cx, y, 300, 56, 'Continue: Genesis Pod', () => {
+        this.scene.stop('BattleScene');
+        this.scene.start('SummonScene');
+      });
+      return;
+    }
     this.button(cx - 130, y, 220, 56, 'Retry', () => {
       // Restart the same stage from scratch.
       this.scene.stop();

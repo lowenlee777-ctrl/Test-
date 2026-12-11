@@ -7,6 +7,7 @@ import DeckScene from './scenes/DeckScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import BattleUIScene from './scenes/BattleUIScene.js';
 import ResultScene from './scenes/ResultScene.js';
+import SummonScene from './scenes/SummonScene.js';
 
 const config = {
   // WebGL is needed for the glow/bloom effects in the summon scene.
@@ -24,7 +25,7 @@ const config = {
   },
 
   // The first scene in this list starts automatically.
-  scene: [BootScene, TitleScene, DeckScene, BattleScene, BattleUIScene, ResultScene],
+  scene: [BootScene, TitleScene, DeckScene, BattleScene, BattleUIScene, ResultScene, SummonScene],
 };
 
 const game = new Phaser.Game(config);

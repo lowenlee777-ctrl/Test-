@@ -1,0 +1,25 @@
+{
+  "_units": "New-player tutorial. starters = the only Echoes a new player owns. stageId = the guided first battle (stages.json). After it, the player gets one guided free Genesis Pod pull (its rarity is at least summonMinRarity). starterUnlocks = the other starter Echoes, in the order they join: every stage win adds the next unlocksPerWin of them. Saved in the browser (js/player.js) until Supabase is added.",
+  "starters": ["pebble", "kit-ampere"],
+  "stageId": "0-1",
+  "summonMinRarity": "rare",
+  "unlocksPerWin": 2,
+  "starterUnlocks": [
+    "volt-boxer",
+    "parabola",
+    "torch-rhee",
+    "scrap-sentinel",
+    "lens",
+    "gel-guard",
+    "medic-osmo",
+    "prism",
+    "sable-mach",
+    "doppler",
+    "thermite-maru",
+    "ferra",
+    "catalyst",
+    "aurora",
+    "tectonic",
+    "wren-halley"
+  ]
+}

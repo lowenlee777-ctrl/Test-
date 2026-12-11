@@ -1,0 +1,27 @@
+{
+  "_units": "Genesis Pod rules (GAME_DESIGN.md §7). Costs are in Signal Shards. rates = percent chance per pull for each rarity (they add up to 100). pity = the pull number that is a guaranteed Legendary if none came before (Ancient also resets it). tenPullMinimum = every 10-pull has at least one Echo of this rarity or higher. fragments = Echo Fragments given for a duplicate. pool = which Echoes can come out: 'locked' = only the Echoes with unlocked: false in echoes.json. startShards = shards a new player starts with. Saved in the browser (js/player.js) until Supabase is added. Draft numbers: tune by playtesting.",
+  "banner": {
+    "name": "Standard Signal",
+    "pool": "locked",
+    "cost": 300,
+    "cost10": 3000,
+    "freePullsPerDay": 1
+  },
+  "rates": {
+    "common": 52,
+    "rare": 33,
+    "epic": 12,
+    "legendary": 2.7,
+    "ancient": 0.3
+  },
+  "pity": 80,
+  "tenPullMinimum": "epic",
+  "fragments": {
+    "common": 5,
+    "rare": 10,
+    "epic": 20,
+    "legendary": 50,
+    "ancient": 80
+  },
+  "startShards": 3000
+}

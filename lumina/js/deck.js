@@ -5,22 +5,27 @@
 //   2. The browser's localStorage — so the deck is still there after a page reload.
 // (Later, when Supabase is added, the deck will be saved to the player's account instead.)
 //
-// Rules (from battle.json):
-//   deckSize    = the most Echoes you can bring into a stage (5 for now)
-//   defaultDeck = used until the player saves their own deck
+// Rules:
+//   deckSize (battle.json) = the most Echoes you can bring into a stage (5 for now)
+//   Only Echoes the player owns (js/player.js) can be in the deck.
+//   Until the player saves a deck, the deck is their owned Echoes in the order they got them.
+
+import { loadPlayer } from './player.js';
 
 const STORAGE_KEY = 'lastSignal.deck';
 
-// Only Echoes the player can use right now.
-// Echoes with "unlocked": false in echoes.json are saved for the Genesis Pod (gacha) and stay hidden for now.
-export function playableEchoes(echoes) {
-  return echoes.filter((echo) => echo.unlocked !== false);
+// The Echoes the player can use right now: the ones they own (starters + Genesis Pod pulls).
+export function playableEchoes(scene) {
+  const echoes = scene.cache.json.get('echoes').echoes;
+  const owned = loadPlayer(scene).owned;
+  // Keep the order the player got them in.
+  return owned.map((id) => echoes.find((echo) => echo.id === id)).filter(Boolean);
 }
 
 // Returns the deck as a list of Echo ids, e.g. ['pebble', 'lens', ...].
 export function loadDeck(scene) {
-  const rules = scene.cache.json.get('battle');
-  const echoes = scene.cache.json.get('echoes').echoes;
+  const deckSize = scene.cache.json.get('battle').deckSize;
+  const playableIds = playableEchoes(scene).map((echo) => echo.id);
 
   // First look in the registry, then in localStorage (which can be blocked, so try/catch).
   let ids = scene.registry.get('deck');
@@ -31,14 +36,14 @@ export function loadDeck(scene) {
       ids = null;
     }
   }
-  if (!Array.isArray(ids)) ids = rules.defaultDeck;
+  if (!Array.isArray(ids)) ids = playableIds;
 
-  // Clean it up: only real, unlocked Echo ids, no duplicates, and no more than deckSize.
+  // Clean it up: only owned Echo ids, no duplicates, and no more than deckSize.
   const unique = [...new Set(ids)];
-  const valid = unique.filter((id) => playableEchoes(echoes).some((echo) => echo.id === id));
-  const deck = valid.slice(0, rules.deckSize);
+  const valid = unique.filter((id) => playableIds.includes(id));
+  const deck = valid.slice(0, deckSize);
 
-  return deck.length > 0 ? deck : rules.defaultDeck.slice(0, rules.deckSize);
+  return deck.length > 0 ? deck : playableIds.slice(0, deckSize);
 }
 
 // Saves a list of Echo ids as the player's deck.

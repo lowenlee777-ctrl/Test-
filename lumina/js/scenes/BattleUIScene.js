@@ -10,6 +10,9 @@ import { CARD_KEYS } from './BattleScene.js';
 //   closed → pick (choose Easy / Normal / Hard) → question (10 s timer) → feedback → closed
 //   While the quiz is open the battle runs at half speed.
 //   Correct: +energy (with streak bonus). Wrong or time out: no energy, Quiz button locked 5 s.
+//
+// Tutorial stage (stage type 'tutorial' in stages.json): a tip box and an arrow walk the player
+// through deploying, the quiz and the goal. Each tip waits until the player has done that thing.
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -50,6 +53,7 @@ export default class BattleUIScene extends Phaser.Scene {
     this.createQuizButton();
     this.createPickWindow();
     this.createQuestionWindow();
+    if (this.battle.stage.type === 'tutorial') this.createTutorialGuide();
   }
 
   // ---------------------------------------------------------------------------
@@ -337,6 +341,72 @@ export default class BattleUIScene extends Phaser.Scene {
   }
 
   // ---------------------------------------------------------------------------
+  // Tutorial guide (only in the tutorial stage)
+  // ---------------------------------------------------------------------------
+
+  createTutorialGuide() {
+    const card = (i) => this.cards[i] ? { x: this.cards[i].bg.x, y: 600 } : null;
+    const stats = this.battle.stats;
+    // Each tip: the text, where the arrow points (null = no arrow; up = arrow under the target,
+    // pointing up), where the box sits (top, or low while the quiz window is open),
+    // and when it is done. "t" = seconds this tip has been showing.
+    this.tutorialSteps = [
+      { text: 'Welcome, P. Your Ark (left) sends out Echoes. Knock down the enemy Spire (right) to win.',
+        done: (t) => t > 5 },
+      { text: 'This is ENERGY. Sending out an Echo costs energy.',
+        target: { x: 1060, y: 80, up: true }, done: (t) => t > 4 },
+      { text: 'Tap the Pebble card to send it out. Walls are cheap and tough.',
+        target: card(0), done: () => stats.echoesDeployed >= 1 },
+      { text: 'Energy only refills with science! Tap QUIZ.',
+        target: { x: 1150, y: 600 }, done: () => this.quizState !== 'closed' },
+      { text: 'Pick a question. Harder questions give more energy.',
+        low: true, done: () => this.quizState === 'question' || stats.quizAnswered >= 1 },
+      { text: 'Answer before the timer runs out. A right answer gives energy.',
+        low: true, done: () => stats.quizAnswered >= 1 && this.quizState === 'closed' },
+      { text: 'Now send Kit Ampere. Strikers hit hard but break easily.',
+        target: card(1), done: () => stats.echoesDeployed >= 2 },
+      { text: 'Keep answering and sending Echoes. Knock down the Spire!',
+        done: (t) => t > 6 },
+    ];
+    this.tutorialIndex = -1;
+    this.tutorialTime = 0;
+
+    const box = this.add.rectangle(0, 0, 820, 64, 0x0e131b, 0.92).setStrokeStyle(2, 0xffd84f);
+    this.tutorialText = this.text(0, 0, '', 18, '#ffe8a0', 790);
+    this.tutorialBox = this.add.container(640, 170, [box, this.tutorialText]).setDepth(20);
+    // The arrow: a yellow triangle that bobs up and down.
+    this.tutorialArrow = this.add.triangle(0, 0, 0, 0, 36, 0, 18, 28, 0xffd84f).setDepth(20);
+    this.nextTutorialStep();
+  }
+
+  nextTutorialStep() {
+    this.tutorialIndex += 1;
+    this.tutorialTime = 0;
+    const step = this.tutorialSteps[this.tutorialIndex];
+    if (!step) {
+      this.tutorialBox.setVisible(false);
+      this.tutorialArrow.setVisible(false);
+      return;
+    }
+    this.tutorialText.setText(step.text);
+    this.tutorialBox.setY(step.low ? 575 : 170);
+    this.tutorialArrow.setVisible(!!step.target);
+  }
+
+  updateTutorial(dt) {
+    const step = this.tutorialSteps && this.tutorialSteps[this.tutorialIndex];
+    if (!step) return;
+    this.tutorialTime += dt;
+    if (step.target) {
+      const bob = Math.sin(this.time.now / 150) * 6;
+      const { x, y, up } = step.target;
+      // The arrow's center sits just above the target pointing down, or just below it pointing up.
+      this.tutorialArrow.setPosition(x, (up ? y + 14 : y - 14) + bob).setAngle(up ? 180 : 0);
+    }
+    if (step.done(this.tutorialTime)) this.nextTutorialStep();
+  }
+
+  // ---------------------------------------------------------------------------
   // Every frame
   // ---------------------------------------------------------------------------
 
@@ -351,6 +421,7 @@ export default class BattleUIScene extends Phaser.Scene {
       if (this.timeLeft <= 0) this.answer(-1);
     }
 
+    this.updateTutorial(dt);
     this.drawZoomLabel();
     this.drawEnergyBar();
     this.drawCards();

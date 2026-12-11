@@ -1,5 +1,5 @@
 {
-  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting. skill = text only for now (skills are not in the battle code yet). attackType 'area' is not in the battle code yet either. hitsAir = true if the Echo can attack AERIAL enemies (Rangers, Blasters and Wren Halley). Echoes without it walk under AERIAL enemies. science = the real science idea behind the Echo. unlocked = false means the Echo is not playable yet (saved for the Genesis Pod gacha): it is hidden from the Deck screen and cannot be put in a deck.",
+  "_units": "hp/atk = points, atkSpeed/cooldown = seconds between actions, range = pixels along the lane, moveSpeed = pixels per second, cost = ENERGY to deploy, knockbacks = times pushed back before dying. Draft numbers: tune by playtesting. skill = text only for now (skills are not in the battle code yet). attackType 'area' is not in the battle code yet either. hitsAir = true if the Echo can attack AERIAL enemies (Rangers, Blasters and Wren Halley). Echoes without it walk under AERIAL enemies. science = the real science idea behind the Echo. unlocked = false means the Echo can only be won from the Genesis Pod (data/gacha.json). Which Echoes a player owns is saved in js/player.js: new players start with the tutorial starters (data/tutorial.json). firstWords = the line shown on the Genesis Pod reveal card.",
   "echoes": [
     {
       "id": "scrap-sentinel",
@@ -428,7 +428,8 @@
         "text": "Takes 20% less damage from enemies heavier than itself."
       },
       "science": "Buoyancy (Archimedes' principle)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I'm floating again? Good. Whoever is sinking, grab on."
     },
     {
       "id": "keystone",
@@ -452,7 +453,8 @@
         "text": "Gains +5% defense for each enemy hitting it (max 4)."
       },
       "science": "Arches carry weight by compression",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Push on me. I only get stronger."
     },
     {
       "id": "cushion",
@@ -476,7 +478,8 @@
         "text": "The first big hit it takes is halved."
       },
       "science": "Impulse: a longer stop means a softer hit",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I've been hit a thousand times. Never this gently. Thank you."
     },
     {
       "id": "hexa",
@@ -500,7 +503,8 @@
         "text": "Allies standing behind it take 10% less damage."
       },
       "science": "Honeycomb hexagons: most strength for least material",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Six sides, no gaps. Let's build something that lasts."
     },
     {
       "id": "gecko-grip",
@@ -524,7 +528,8 @@
         "text": "Hits slow the target's walk by 30% for 2 s."
       },
       "science": "Van der Waals forces (gecko feet)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Don't worry, I won't fall. I literally can't."
     },
     {
       "id": "lattice",
@@ -551,7 +556,8 @@
         "text": "Shrugs off the first knockback each time it is deployed."
       },
       "science": "Graphene: one atom thick, stronger than steel",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "One atom thick. Still standing."
     },
     {
       "id": "mohs",
@@ -575,7 +581,8 @@
         "text": "Every hit it takes is 8 damage weaker (at least 1)."
       },
       "science": "Mohs hardness scale (diamond = 10)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Scratch me. Go on. Try."
     },
     {
       "id": "fulcrum",
@@ -599,7 +606,8 @@
         "text": "Every 4th hit deals double damage."
       },
       "science": "Levers: a long arm multiplies force",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Give me a long enough bar and I'll move the Spire."
     },
     {
       "id": "gyro",
@@ -623,7 +631,8 @@
         "text": "The first knockback only slides it back half as far."
       },
       "science": "Gyroscopes: spinning things stay upright",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Whee! Wait, which way is up? Oh, right. Always up."
     },
     {
       "id": "grit",
@@ -650,7 +659,8 @@
         "text": "Hits leave a small burn that stops MUTANT healing for 1 s."
       },
       "science": "Friction turns motion into heat",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Rub two things together long enough and something catches fire."
     },
     {
       "id": "recoil",
@@ -674,7 +684,8 @@
         "text": "Jumps forward 40 px whenever it is knocked back."
       },
       "science": "Newton's third law: every push pushes back",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Every time they push me back, I come back harder."
     },
     {
       "id": "pascal",
@@ -701,7 +712,8 @@
         "text": "Hits on MECH enemies also knock them back a little."
       },
       "science": "Hydraulics (Pascal's principle)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "A little push in here makes a big crunch out there."
     },
     {
       "id": "snap",
@@ -725,7 +737,8 @@
         "text": "Each punch makes a bubble that pops for 50% extra damage."
       },
       "science": "Cavitation (mantis shrimp punch)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Blink and you'll miss it. Everyone does."
     },
     {
       "id": "vela-swing",
@@ -749,7 +762,8 @@
         "text": "Every 3rd swing hits every enemy in front of her."
       },
       "science": "Centripetal force: spinning pulls inward",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Hold on tight. If I let go, it's going very far."
     },
     {
       "id": "ion-blade",
@@ -776,7 +790,8 @@
         "text": "Hits strip VOID enemies of their knockback shield."
       },
       "science": "Plasma: the fourth state of matter",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Not solid, not liquid, not gas. Not losing either."
     },
     {
       "id": "chirp",
@@ -803,7 +818,8 @@
         "text": "Always targets the closest AERIAL enemy first."
       },
       "science": "Echolocation (bats and dolphins)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Click. Click. Found you."
     },
     {
       "id": "focal",
@@ -830,7 +846,8 @@
         "text": "Damage grows +10% for each hit on the same target (max +50%)."
       },
       "science": "Converging lenses focus sunlight to a point",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "One sunny day and one good lens. That's all I need."
     },
     {
       "id": "elastica",
@@ -854,7 +871,8 @@
         "text": "The first shot after deploying deals triple damage."
       },
       "science": "Elastic potential energy",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Pull back... further... further... there!"
     },
     {
       "id": "refract",
@@ -878,7 +896,8 @@
         "text": "Never misses AERIAL enemies, even when they dive."
       },
       "science": "Refraction: light bends at water's surface",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "It's not where it looks like it is. Aim a little lower."
     },
     {
       "id": "pendula",
@@ -902,7 +921,8 @@
         "text": "Attacks exactly on beat: +20% damage while not knocked back."
       },
       "science": "A pendulum's swing time depends only on its length",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Tick. Tock. Right on time."
     },
     {
       "id": "lumen",
@@ -929,7 +949,8 @@
         "text": "Marked VOID enemies take +15% damage from all Echoes."
       },
       "science": "Bioluminescence (fireflies make cold light)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "It's dark out there. Lucky for you, I glow."
     },
     {
       "id": "polar",
@@ -956,7 +977,8 @@
         "text": "Every 3rd shot passes through and hits a second enemy."
       },
       "science": "Polarized light (filters block one direction)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I only let the right light through."
     },
     {
       "id": "fizz",
@@ -980,7 +1002,8 @@
         "text": "Splash hits every enemy in a small circle."
       },
       "science": "Acid + base makes carbon dioxide gas",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Vinegar? Check. Baking soda? Check. Stand back!"
     },
     {
       "id": "tribo",
@@ -1007,7 +1030,8 @@
         "text": "Zaps jump to one more MECH enemy nearby."
       },
       "science": "Static electricity (rubbing moves electrons)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "My hair is doing the thing again. That means we're charged!"
     },
     {
       "id": "mira",
@@ -1034,7 +1058,8 @@
         "text": "Stops MUTANT healing for 3 s."
       },
       "science": "Microwaves heat food by shaking water molecules",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Two minutes on high. Stir. Two more minutes."
     },
     {
       "id": "aria",
@@ -1058,7 +1083,8 @@
         "text": "Each hit on the same enemy lowers its defense a little."
       },
       "science": "Resonance: the right note can shatter glass",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Just one note. The right one."
     },
     {
       "id": "cryo-vex",
@@ -1082,7 +1108,8 @@
         "text": "Enemies hit are frozen for 1 s (bosses: 0.3 s)."
       },
       "science": "Liquid nitrogen boils at -196 °C (Leidenfrost effect)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Minus one hundred ninety-six degrees. Chilly, isn't it?"
     },
     {
       "id": "isotope",
@@ -1106,7 +1133,8 @@
         "text": "Hit enemies lose HP over 8 s; the damage halves every 2 s."
       },
       "science": "Radioactive decay and half-life",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Half of me will still be here tomorrow. Half of that the day after."
     },
     {
       "id": "chloro",
@@ -1130,7 +1158,8 @@
         "text": "Heals nearby Echoes 6 HP per second while not attacking."
       },
       "science": "Photosynthesis: light + water + CO2 -> sugar",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Give me sunlight and water, and I'll give you everything else."
     },
     {
       "id": "thermos",
@@ -1154,7 +1183,8 @@
         "text": "Nearby Echoes cannot be slowed or frozen."
       },
       "science": "Insulation stops heat moving (vacuum flask)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Hot stays hot, cold stays cold, and friends stay safe."
     },
     {
       "id": "lichen",
@@ -1178,7 +1208,8 @@
         "text": "Gives 10% of its HP to the most hurt Echo nearby every 5 s."
       },
       "science": "Symbiosis: two living things helping each other",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "We're two of us in here, and we share everything."
     },
     {
       "id": "mito",
@@ -1202,7 +1233,8 @@
         "text": "+5 ENERGY every 4 s while on the lane."
       },
       "science": "Mitochondria make ATP, the cell's energy",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "You need energy? I MAKE energy."
     },
     {
       "id": "anti-b",
@@ -1226,7 +1258,8 @@
         "text": "Echoes near it deal +10% damage to enemy types already defeated this stage."
       },
       "science": "Antibodies remember germs they have met",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I've seen this germ before. It won't get a second chance."
     },
     {
       "id": "cap",
@@ -1250,7 +1283,8 @@
         "text": "Every 10 s, refunds 25 ENERGY and makes nearby Echoes attack 30% faster for 3 s."
       },
       "science": "Capacitors store charge and release it at once",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Charging... charging... ready when you are."
     },
     {
       "id": "dynamo",
@@ -1277,7 +1311,8 @@
         "text": "Nearby Echoes take 20% less damage from ranged attacks."
       },
       "science": "Earth's magnetic field (geodynamo) shields us",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "The Earth has a shield. Now so do you."
     },
     {
       "id": "baleen",
@@ -1301,7 +1336,8 @@
         "text": "Pushes back every enemy under 150 HP."
       },
       "science": "Filter feeding: the biggest animals eat the smallest food",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Hmmmmmmmmm. (It's a whale. That means hello.)"
     },
     {
       "id": "undertow",
@@ -1325,7 +1361,8 @@
         "text": "Every 4th hit sends a wave that knocks back every enemy on the lane."
       },
       "science": "Tsunamis: wave energy travels across whole oceans",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I started as a ripple a thousand miles away."
     },
     {
       "id": "glacier",
@@ -1349,7 +1386,8 @@
         "text": "Leaves a rock wall behind every 15 s that blocks enemies."
       },
       "science": "Glaciers carve valleys by slow erosion",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "I have all the time in the world. They don't."
     },
     {
       "id": "vortex",
@@ -1376,7 +1414,8 @@
         "text": "Pulls AERIAL enemies down to the lane for 3 s."
       },
       "science": "Tornadoes: low pressure + rotating air",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Low pressure, high winds. Everything that flies comes down."
     },
     {
       "id": "cosma",
@@ -1400,7 +1439,8 @@
         "text": "Far enemies are pushed back faster than near ones, like galaxies moving apart."
       },
       "science": "The expanding universe (Hubble's law)",
-      "unlocked": false
+      "unlocked": false,
+      "firstWords": "Everything is moving away from everything else. Except us. We stay together."
     }
   ]
 }
