@@ -11,6 +11,12 @@
 
 const STORAGE_KEY = 'lastSignal.deck';
 
+// Only Echoes the player can use right now.
+// Echoes with "unlocked": false in echoes.json are saved for the Genesis Pod (gacha) and stay hidden for now.
+export function playableEchoes(echoes) {
+  return echoes.filter((echo) => echo.unlocked !== false);
+}
+
 // Returns the deck as a list of Echo ids, e.g. ['pebble', 'lens', ...].
 export function loadDeck(scene) {
   const rules = scene.cache.json.get('battle');
@@ -27,9 +33,9 @@ export function loadDeck(scene) {
   }
   if (!Array.isArray(ids)) ids = rules.defaultDeck;
 
-  // Clean it up: only real Echo ids, no duplicates, and no more than deckSize.
+  // Clean it up: only real, unlocked Echo ids, no duplicates, and no more than deckSize.
   const unique = [...new Set(ids)];
-  const valid = unique.filter((id) => echoes.some((echo) => echo.id === id));
+  const valid = unique.filter((id) => playableEchoes(echoes).some((echo) => echo.id === id));
   const deck = valid.slice(0, rules.deckSize);
 
   return deck.length > 0 ? deck : rules.defaultDeck.slice(0, rules.deckSize);

@@ -5,7 +5,7 @@
 // Middle: every Echo. Tap one to add it to the deck (or take it out again).
 // Bottom: details of the Echo under the mouse, and the Back / Save buttons.
 
-import { loadDeck, saveDeck } from '../deck.js';
+import { loadDeck, saveDeck, playableEchoes } from '../deck.js';
 import { playMenuMusic } from '../music.js';
 
 const FONT = 'Segoe UI, sans-serif';
@@ -23,7 +23,8 @@ export default class DeckScene extends Phaser.Scene {
   create() {
     playMenuMusic(this);   // same song as the title screen, it just keeps going
 
-    this.echoes =this.cache.json.get('echoes').echoes;
+    // Only unlocked Echoes (the rest are waiting in the Genesis Pod gacha).
+    this.echoes = playableEchoes(this.cache.json.get('echoes').echoes);
     this.deckSize = this.cache.json.get('battle').deckSize;
     this.picked = loadDeck(this);   // Echo ids in the deck, in order
 

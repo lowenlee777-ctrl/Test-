@@ -3,6 +3,10 @@
 // BootScene turns each drawing into a Phaser texture called "echo-<id>".
 //
 // Every Echo has cyan glowing eyes: the "signal" that rebuilt them.
+//
+// The 40 Genesis Pod (gacha) Echoes are drawn in echoArtGacha.js to keep this file short.
+
+import { GACHA_ECHO_ART, GACHA_DEFS } from './echoArtGacha.js';
 
 const O = 'stroke="#0b0f14" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
 const EYE = '#7fe3ff';
@@ -282,6 +286,7 @@ const ART = {
 
 // Returns the full SVG file text for one Echo, or null if it has no drawing yet.
 export function echoSvg(id) {
-  if (!ART[id]) return null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">${DEFS}${ART[id]}</svg>`;
+  const art = ART[id] || GACHA_ECHO_ART[id];
+  if (!art) return null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">${DEFS}${GACHA_DEFS}${art}</svg>`;
 }

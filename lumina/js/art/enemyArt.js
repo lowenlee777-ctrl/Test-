@@ -4,6 +4,10 @@
 //
 // Enemies face LEFT (they walk toward the Ark) and have red glowing eyes,
 // the opposite of the Echoes' cyan "signal" eyes.
+//
+// 40 more Nullborn (not in any stage yet) are drawn in enemyArtGacha.js to keep this file short.
+
+import { GACHA_ENEMY_ART, ENEMY_DEFS } from './enemyArtGacha.js';
 
 const O = 'stroke="#0b0f14" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
 const EYE = '#ff4f5e';
@@ -166,6 +170,7 @@ const ART = {
 
 // Returns the full SVG file text for one enemy, or null if it has no drawing yet.
 export function enemySvg(id) {
-  if (!ART[id]) return null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">${ART[id]}</svg>`;
+  const art = ART[id] || GACHA_ENEMY_ART[id];
+  if (!art) return null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 120 120">${ENEMY_DEFS}${art}</svg>`;
 }

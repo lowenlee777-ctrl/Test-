@@ -77,11 +77,13 @@ Science game project/
     ├── style.css              ← page styles, phone touch settings, landscape-only overlay
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
-    │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage)
+    │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage), playableEchoes (unlocked only)
     │   ├── music.js           ← playMenuMusic / stopMenuMusic (Title and Deck background music)
     │   ├── art/
     │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
+    │   │   ├── echoArtGacha.js ← drawings for the 40 Genesis Pod Echoes (not playable yet)
     │   │   ├── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
+    │   │   ├── enemyArtGacha.js ← drawings for the 40 newer Nullborn (not in a stage yet)
     │   │   └── baseArt.js     ← SVG for the Ark, the Spire and the Frozen Harbor battle background
     │   ├── battle/
     │   │   ├── Base.js        ← Ark / Spire: picture + HP
@@ -116,13 +118,14 @@ Science game project/
 - First data files (draft numbers), loaded in `BootScene`:
   - `echoes.json`: 18 Echoes. The first 3 were Scrap Sentinel, Volt Boxer and Lens. 15 more were added from the Echo concept roster: Pebble, Gel Guard, Ferra, Kit Ampere, Torch Rhee, Sable Mach, Parabola, Prism, Doppler, Thermite Maru, Aurora, Medic Osmo, Catalyst, Tectonic, Wren Halley (Ancient). Each has a `skill` (text only, not in the battle code yet).
   - `enemies.json`: 10 Nullborn. `MECH`: Rust Drone, Scrap Hound, Siege Walker. `MUTANT` (regenerates): Frost Mutant, Rot Crawler, Brine Brute. `VOID`: Static Wisp, Null Shade. `AERIAL`: Gull Drone, Snow Moth. All 10 spawn in Stage 1-1.
+  - **Genesis Pod roster (for the future gacha, not playable yet):** 40 more Echoes in `echoes.json` (14 Common, 12 Rare, 9 Epic, 4 Legendary, 1 Ancient: Cosma) across all 6 roles, each built on a different science idea (buoyancy, honeycomb hexagons, cavitation, polarization, half-life, the expanding universe, ...). They have `"unlocked": false` and a `science` field. `playableEchoes()` in `deck.js` hides them: the Deck screen shows only the 18 starters and `loadDeck()` drops locked ids. 40 more Nullborn in `enemies.json` (10 each of `MECH`, `MUTANT`, `VOID`, `AERIAL`), not in `stages.json` yet. All 80 have their own drawing (`echoArtGacha.js`, `enemyArtGacha.js`) and their own `MOTIONS` entry; BootScene loads all 108 textures.
   - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
   - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
   - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
-  - Animations (code-only, no sprite sheets). Every one of the 28 characters has its own set in `js/battle/unitMotion.js` (`MOTIONS` table → named moves in `WALKS`, `IDLES`, `ATTACKS`, `SHOTS`, `DEATHS`); a character left out of the table uses `DEFAULT_MOTION`. Examples: Pebble tumbles and headbutts, Gel Guard wobbles and melts, Sable Mach dashes with an afterimage trail, Lens fires a laser, Prism a rainbow beam, Parabola a real parabola lob, Doppler sound rings, Thermite a spinning flask, Tectonic and Siege Walker shake the screen on steps and hits, Static Wisp glitches and fires zig-zag bolts, Gull Drone swoops and dives, machines explode and flyers fall when they die. Each character can have its own spark color. Shared by everyone: spawn pop-in, white hit flash, knockback hop. Poses are written facing right and mirrored for enemies. Only the picture moves; the name and HP bar stay still. Damage timing is unchanged (shots are for looks; damage lands at the hit).
+  - Animations (code-only, no sprite sheets). Every one of the 108 characters has its own set in `js/battle/unitMotion.js` (`MOTIONS` table → named moves in `WALKS`, `IDLES`, `ATTACKS`, `SHOTS`, `DEATHS`); a character left out of the table uses `DEFAULT_MOTION`. Examples: Pebble tumbles and headbutts, Gel Guard wobbles and melts, Sable Mach dashes with an afterimage trail, Lens fires a laser, Prism a rainbow beam, Parabola a real parabola lob, Doppler sound rings, Thermite a spinning flask, Tectonic and Siege Walker shake the screen on steps and hits, Static Wisp glitches and fires zig-zag bolts, Gull Drone swoops and dives, machines explode and flyers fall when they die. Each character can have its own spark color. Shared by everyone: spawn pop-in, white hit flash, knockback hop. Poses are written facing right and mirrored for enemies. Only the picture moves; the name and HP bar stay still. Damage timing is unchanged (shots are for looks; damage lands at the hit).
   - Bases and background (`js/art/baseArt.js`, loaded in `BootScene` as `base-ark`, `base-spire`, `bg-frozen-harbor`): the Ark is a snowy research vault with a round vault door and a cyan signal antenna; the Spire is a jagged black tower with a red core and floating shards. Both flash white when hit. The background is one 2400×1380 picture stretched to the lane width, lined up with the ground line: the Echo (left) side has aurora, a working crane and cyan lamps; the middle has a frozen ship; the Nullborn (right) side has a red storm sky, a broken crane, red lights, crystals and cracked ice. The old plain ground stays behind it as a fallback.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).
@@ -142,7 +145,7 @@ Science game project/
 
 - Deck (`TitleScene` → `DeckScene`):
   - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8) and `defaultDeck` (Pebble, Kit Ampere, Volt Boxer, Torch Rhee, Parabola).
-  - Deck screen: 5 slots on top and all 18 Echoes below. Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
+  - Deck screen: 5 slots on top and the 18 unlocked Echoes below. Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
   - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), not Supabase yet. `loadDeck()` drops unknown ids and duplicates, and cuts it to `deckSize`.
   - The title page shows the current deck's pictures.
 
@@ -158,6 +161,7 @@ Science game project/
   - Menus: `menu_theme.mp3` (`bgm-menu`) plays on the Title and Deck screens and keeps going between them (`js/music.js`); it stops when a battle starts. Made with ACE-Step 1.5 (`tools/make_ost_acestep.py`, seed 7); `ost_science_march_seed7.wav` is the full-quality original.
 
 ### Next Up
+- Genesis Pod (`SummonScene`): unlock the 40 locked Echoes through the gacha (set them playable per player, not in `echoes.json`). Put the 40 new Nullborn into new stages.
 - Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.
 - Echo skills, `area` attacks and healing (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).
 - More Chapter 1 questions: there are only 15, so a long stage can run out (shown as "0 left").
