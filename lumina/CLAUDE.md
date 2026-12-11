@@ -78,6 +78,7 @@ Science game project/
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
     │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage)
+    │   ├── music.js           ← playMenuMusic / stopMenuMusic (Title and Deck background music)
     │   ├── art/
     │   │   ├── echoArt.js     ← SVG drawing for every Echo (loaded as "echo-<id>" textures)
     │   │   ├── enemyArt.js    ← SVG drawing for every enemy, facing left with red eyes ("enemy-<id>")
@@ -151,6 +152,10 @@ Science game project/
   - Win shows `rewards` and a loss shows `lossRewards`. These are display only and not saved until Supabase.
   - A loss shows up to 3 tips: enemy traits no deck Echo counters (`traits` in `enemies.json`), low quiz accuracy, too few deploys.
   - Retry restarts the stage, and Title goes back to the title screen.
+
+- Music (`assets/audio/`, loaded in `BootScene`):
+  - Battle: `battle_theme.wav` (`bgm-battle`, made by `tools/make_battle_theme.py`) loops in `BattleScene` and fades out when the battle ends.
+  - Menus: `menu_theme.mp3` (`bgm-menu`) plays on the Title and Deck screens and keeps going between them (`js/music.js`); it stops when a battle starts. Made with ACE-Step 1.5 (`tools/make_ost_acestep.py`, seed 7); `ost_science_march_seed7.wav` is the full-quality original.
 
 ### Next Up
 - Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.

@@ -11,6 +11,7 @@ import Base from '../battle/Base.js';
 import Unit from '../battle/Unit.js';
 import { loadDeck } from '../deck.js';
 import { BG_SIZE } from '../art/baseArt.js';
+import { stopMenuMusic } from '../music.js';
 
 const GROUND_Y = 600;
 const FIELD_CAP = 50;          // max units on the lane (both sides together)
@@ -130,6 +131,13 @@ export default class BattleScene extends Phaser.Scene {
         this.deployEcho(this.deck[index].id);
       }
     });
+
+    // ----- Battle music: loops until the battle ends -----
+    stopMenuMusic(this);   // the menu song stops; the battle has its own
+    this.music = this.sound.add('bgm-battle', { loop: true, volume: 0.5 });
+    this.music.play();
+    // When this scene stops or restarts (Retry, Title), throw the music away.
+    this.events.once('shutdown', () => this.music.destroy());
 
     // ----- Start the HUD on top of this scene -----
     this.scene.launch('BattleUIScene');
@@ -304,6 +312,14 @@ export default class BattleScene extends Phaser.Scene {
     this.scene.stop('BattleUIScene');     // hide the HUD (and close the quiz if it was open)
     this.setSpeed(1);                     // let death fade-outs finish at normal speed
     this.energy = 0;                      // ENERGY never carries over between stages
+
+    // Fade the music out over 1.5 seconds, then stop it.
+    this.tweens.add({
+      targets: this.music,
+      volume: 0,
+      duration: 1500,
+      onComplete: () => this.music.stop(),
+    });
 
     // Show the result screen on top of the (now frozen) battle.
     this.scene.launch('ResultScene', this.buildResult(won));

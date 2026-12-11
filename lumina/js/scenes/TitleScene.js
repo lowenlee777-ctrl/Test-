@@ -3,6 +3,7 @@
 // Below them, the pictures of the Echoes in your current deck.
 
 import { loadDeck } from '../deck.js';
+import { playMenuMusic } from '../music.js';
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -16,6 +17,9 @@ export default class TitleScene extends Phaser.Scene {
   create() {
     const { width } = this.scale;
     const cx = width / 2;
+
+    // Menu music (keeps playing if it was already on, e.g. coming back from the Deck screen).
+    playMenuMusic(this);
 
     // Game title
     this.add.text(cx, 200, 'LAST SIGNAL', { fontFamily: FONT, fontSize: '72px', color: '#e6e6e6' }).setOrigin(0.5);

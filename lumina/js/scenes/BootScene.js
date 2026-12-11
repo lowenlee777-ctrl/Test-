@@ -28,6 +28,11 @@ export default class BootScene extends Phaser.Scene {
     this.load.json('stages', 'data/stages.json');
     this.load.json('battle', 'data/battle.json');
 
+    // Battle music (made by tools/make_battle_theme.py).
+    this.load.audio('bgm-battle', 'assets/audio/battle_theme.wav');
+    // Menu music for the Title and Deck screens (made with ACE-Step by tools/make_ost_acestep.py).
+    this.load.audio('bgm-menu', 'assets/audio/menu_theme.mp3');
+
     // The two bases and the battle background (js/art/baseArt.js), loaded the same way as the units.
     // The bases are loaded at twice their size so they stay sharp when the battle is zoomed in.
     this.loadSvg('base-ark', arkSvg(), ARK_SIZE.width * 2, ARK_SIZE.height * 2);

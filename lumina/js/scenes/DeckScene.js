@@ -6,6 +6,7 @@
 // Bottom: details of the Echo under the mouse, and the Back / Save buttons.
 
 import { loadDeck, saveDeck } from '../deck.js';
+import { playMenuMusic } from '../music.js';
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -20,7 +21,9 @@ export default class DeckScene extends Phaser.Scene {
   }
 
   create() {
-    this.echoes = this.cache.json.get('echoes').echoes;
+    playMenuMusic(this);   // same song as the title screen, it just keeps going
+
+    this.echoes =this.cache.json.get('echoes').echoes;
     this.deckSize = this.cache.json.get('battle').deckSize;
     this.picked = loadDeck(this);   // Echo ids in the deck, in order
 
