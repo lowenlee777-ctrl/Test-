@@ -3,7 +3,7 @@
 // The deck is kept in two places:
 //   1. Phaser's "registry" — memory shared by all scenes while the game is running.
 //   2. The browser's localStorage — so the deck is still there after a page reload.
-// (Later, when Supabase is added, the deck will be saved to the player's account instead.)
+// js/cloudSave.js then copies it to the player's account.
 //
 // Rules:
 //   deckSize (battle.json) = the most Echoes you can bring into a stage (5 for now)
@@ -11,6 +11,7 @@
 //   Until the player saves a deck, the deck is their owned Echoes in the order they got them.
 
 import { loadPlayer } from './player.js';
+import { saveChanged } from './cloudSave.js';
 
 const STORAGE_KEY = 'lastSignal.deck';
 
@@ -54,4 +55,5 @@ export function saveDeck(scene, ids) {
   } catch (error) {
     // Saving is blocked in this browser. The registry still keeps the deck until the page reloads.
   }
+  saveChanged();
 }

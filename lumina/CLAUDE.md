@@ -72,6 +72,7 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 ```
 Science game project/
 ├── GAME_DESIGN.md             ← full game design doc (read first)
+├── supabase/saves.sql         ← the saves table and its security rules (already run in Supabase)
 └── lumina/                    ← game folder (old name, kept for now)
     ├── CLAUDE.md              ← this file
     ├── index.html             ← loads Phaser + js/game.js, phone meta tags, "turn your phone" screen
@@ -80,6 +81,7 @@ Science game project/
     │   ├── game.js            ← Phaser config, starts the game
     │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage), playableEchoes (owned only)
     │   ├── auth.js            ← Sign in with Google (Supabase): getUser, signInWithGoogle, signOut
+    │   ├── cloudSave.js       ← keeps the save in the player's account (Supabase table "saves")
     │   ├── player.js          ← player save: shards, owned Echoes, fragments, pity, tutorial step, starter unlocks
     │   ├── gacha.js           ← Genesis Pod rolls: rates, pity, 10-pull guarantee, duplicates → fragments
     │   ├── music.js           ← playMenuMusic / stopMenuMusic (Title and Deck background music)
@@ -152,18 +154,22 @@ Science game project/
   - Title page: Full screen button (only where the browser supports it, so not on iPhone Safari). It also asks the phone to lock to landscape.
   - Battle zoom buttons are bigger (64×52) so they are easy to tap.
 
-- Accounts (`js/auth.js`, account box at the top left of `TitleScene`):
-  - Sign in with Google through Supabase (project `last-signal`, Seoul). Optional: guests can play everything. The Supabase library loads from jsDelivr only when needed, so the game still starts if it can't be reached.
-  - Only the Project URL and publishable key are in the code. The Google Client Secret lives only in the Supabase dashboard.
-  - Allowed return addresses (Supabase → Authentication → URL Configuration): `127.0.0.1:5500`, `localhost:5500` and `test-lumina-theta.vercel.app`. A new web address must be added there or sign-in won't return to the game.
-  - The game save is NOT tied to the account yet: it stays in the browser, so everyone on the same browser shares it.
+- Accounts (`js/auth.js`) and account saves (`js/cloudSave.js`):
+  - The player must sign in with Google before playing. Until then `TitleScene` shows only the sign-in button (the same button creates a new account). Needs internet at the title screen; a battle keeps working if the connection drops.
+  - Only the Project URL and publishable key are in the code. The Google Client Secret lives only in the Supabase dashboard (project `last-signal`, Seoul).
+  - Allowed return addresses (Supabase → Authentication → URL Configuration): `127.0.0.1:5500`, `localhost:5500` and `test-lumina-theta.vercel.app`. A new web address must be added there.
+  - Table `saves` (`supabase/saves.sql`): one row per player, `data` = `{ player, deck }`. Row Level Security: players only reach their own row.
+  - `savePlayer` / `saveDeck` save in the browser first, then call `saveChanged()`, which uploads half a second later and retries every 10 s. New saved data must go through these two functions, or be added to `PARTS` in `cloudSave.js`.
+  - Each upload raises `version`. If another device saved in between, uploading stops and the title screen asks which save to keep. Progress made before accounts existed moves into the account at the first sign-in.
+  - Sign out uploads what is left first, then clears the browser's copy. It refuses if the upload fails.
+  - **Temporary exception to the rule in §2:** the browser still writes shards and the roster itself, so a player could cheat. Move summons and rewards to server functions before a wide release.
 
-- New-player tutorial and ownership (`js/player.js`, `data/tutorial.json`, saved in `localStorage` as `lastSignal.player` until Supabase):
+- New-player tutorial and ownership (`js/player.js`, `data/tutorial.json`, saved in `localStorage` as `lastSignal.player` and copied to the account):
   - A new player owns only **Pebble and Kit Ampere** and starts with 3,000 Signal Shards (`gacha.json` → `startShards`).
   - Title → **Start tutorial** = Stage 0-1 "First Signal" (`type: "tutorial"` in `stages.json`: Spire 600 HP, 4 Rust Drones and 1 Frost Mutant). `BattleUIScene` shows a yellow tip box and a bobbing arrow; each tip waits for the action: welcome → ENERGY bar → deploy Pebble → open QUIZ → pick → answer → deploy Kit Ampere → destroy the Spire.
   - Winning it → **Continue: Genesis Pod** → a guided free first pull (at least Rare) → tutorial done; Start now opens Stage 1-1. The Genesis Pod button is greyed out until the tutorial battle is won.
   - Every stage win (tutorial included) adds the next 2 of the other 16 starters (`starterUnlocks` order: Volt Boxer, Parabola, Torch Rhee, ...) and saves the stage's Signal Shards. The result screen shows who joined. A new Echo goes straight into the deck if there is a free slot.
-  - Start over as a new player: in the browser console, `localStorage.removeItem('lastSignal.player'); localStorage.removeItem('lastSignal.deck')`, then reload.
+  - Start over as a new player: in the browser console, `['player', 'deck', 'sync'].forEach((part) => localStorage.removeItem('lastSignal.' + part))`, then reload (delete your row in the Supabase `saves` table first).
 
 - Genesis Pod (`SummonScene`, `js/gacha.js`, `data/gacha.json`, GAME_DESIGN.md §7):
   - Pool: only the 40 Echoes with `"unlocked": false`. Rates 52 / 33 / 12 / 2.7 / 0.3 %, Legendary guaranteed on the 80th pull without one (Legendary or Ancient resets it), every 10-pull has an Epic or better, duplicates give Echo Fragments (5 / 10 / 20 / 50 / 80). Rates window on the screen.
@@ -175,13 +181,13 @@ Science game project/
 - Deck (`TitleScene` → `DeckScene`):
   - `battle.json`: `deckSize` = 5 (GAME_DESIGN.md §8 starts at 5, later up to 8). Until the player saves a deck, the deck is their owned Echoes in the order they got them.
   - Deck screen: 5 slots on top and the Echoes the player owns below, 18 per page (◀ ▶ under the cards when there is more than one page). Tap an Echo to add or remove it (tap a slot to remove). A full deck shows a message; at least 1 Echo is needed to save. Pointing at an Echo shows its stats, trait bonus and whether it can hit AERIAL.
-  - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), not Supabase yet. `loadDeck()` drops Echoes the player doesn't own and duplicates, and cuts it to `deckSize`.
+  - The deck is saved in the registry and `localStorage` (`lastSignal.deck`), and copied to the account. `loadDeck()` drops Echoes the player doesn't own and duplicates, and cuts it to `deckSize`.
   - The title page shows the current deck's pictures.
 
 - `ResultScene` (launched by `BattleScene.endBattle()` over the frozen battle):
   - Stars: clear · Ark above 50% HP · stage challenge (`challenge` in `stages.json`, now "clear in under 2:00"). Earned stars pop in one by one.
   - Stats: time, enemies defeated, Echoes deployed, quiz correct/answered and energy earned.
-  - Win shows `rewards` and a loss shows `lossRewards`. Only Signal Shards are saved (in the browser); the rest is display only until Supabase.
+  - Win shows `rewards` and a loss shows `lossRewards`. Only Signal Shards are saved; the rest is display only for now.
   - A loss shows up to 3 tips: enemy traits no deck Echo counters (`traits` in `enemies.json`), low quiz accuracy, too few deploys.
   - Retry restarts the stage, and Title goes back to the title screen.
 
@@ -190,7 +196,7 @@ Science game project/
   - Menus: `menu_theme.mp3` (`bgm-menu`) plays on the Title and Deck screens and keeps going between them (`js/music.js`); it stops when a battle starts. Made with ACE-Step 1.5 (`tools/make_ost_acestep.py`, seed 7); `ost_science_march_seed7.wav` is the full-quality original.
 
 ### Next Up
-- Move the player save (shards, roster, pity, summons) to Supabase with server-side pulls (GAME_DESIGN.md §12). Featured banners, Echo Fragments use (Ascension), sound effects and Legendary intro clips for the Pod.
+- Move summons and rewards to Supabase server functions (the save itself is already there) (GAME_DESIGN.md §12). Featured banners, Echo Fragments use (Ascension), sound effects and Legendary intro clips for the Pod.
 - Put the 40 new Nullborn into new stages. Stage 1-1 may be hard with only the first few starters: playtest.
 - Playtest Stage 1-1 now that it has 10 enemy types; it may be too hard for a first stage. Later, move some enemies to new stages once a stage select exists.
 - Echo skills, `area` attacks and healing (the new Echoes' skills are text only for now; Medic Osmo has 0 ATK until healing exists).

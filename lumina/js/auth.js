@@ -6,8 +6,9 @@
 //   3. The Supabase library swaps that code for a session (proof of who the player is) and
 //      remembers it in this browser, so they stay signed in next time.
 //
-// Signing in is optional: without it, the player is a guest and everything still works.
-// The game save (js/player.js, js/deck.js) is still only in the browser, not in the account yet.
+// Signing in is required to play (see TitleScene). The first time someone signs in,
+// Supabase creates their account, so "sign up" and "sign in" are the same button.
+// Their progress is kept in the account by js/cloudSave.js.
 
 // These two values are meant to be public. NEVER put the secret / service_role key here.
 const SUPABASE_URL = 'https://xtvzcdhqpxiyiqkzbnvm.supabase.co';
@@ -28,19 +29,20 @@ export function takeSignInError() {
 }
 
 // The Supabase library is loaded the first time it is needed. Loading it here, and not with a
-// normal import at the top, means the game still starts if the library can't be reached.
+// normal import at the top, means the title screen can show a message if it can't be reached.
 let clientPromise = null;
 
-function getClient() {
+export function getClient() {
   if (!clientPromise) {
     clientPromise = import(LIBRARY).then(({ createClient }) => (
       createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } })
     ));
+    clientPromise.catch(() => { clientPromise = null; });  // if it failed, "Try again" loads it again
   }
   return clientPromise;
 }
 
-// Who is signed in? Returns { id, name }, or null for a guest.
+// Who is signed in? Returns { id, name }, or null if nobody is.
 export async function getUser() {
   const supabase = await getClient();
   const { data, error } = await supabase.auth.getSession();
@@ -63,7 +65,7 @@ export async function signInWithGoogle() {
   if (error) throw error;
 }
 
-// Signs out on this device only. The game save in this browser is kept.
+// Signs out on this device only.
 export async function signOut() {
   const supabase = await getClient();
   const { error } = await supabase.auth.signOut({ scope: 'local' });

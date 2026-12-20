@@ -412,7 +412,7 @@ Menus with lots of lists (roster, deck, shop) are easier to build as **HTML/CSS 
 
 **Supabase (accounts and data)**
 
-- **Auth:** start players as **anonymous guests** so they can play instantly, then let them link Google or email to keep their account across devices.
+- **Auth:** players **must sign in with Google before playing**; their progress is saved to their account and follows them across devices.
 - **Tables (draft):**
 
 | Table | Holds |

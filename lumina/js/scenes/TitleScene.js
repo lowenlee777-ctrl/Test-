@@ -1,16 +1,21 @@
-// TitleScene — the first screen the player sees (placeholder for now).
-// Buttons: Start, Deck (pick your Echoes) and Genesis Pod (summon new Echoes).
+// TitleScene — the first screen the player sees.
+// The player must sign in before they can play, so it shows one of these:
+//   loading  → checking who is signed in and getting their save
+//   sign in  → the Sign in with Google button (also makes a new account), nothing else
+//   problem  → the account could not be reached: Try again
+//   choice   → this browser and the account both have progress: which one to keep?
+//   menu     → Start, Deck, Genesis Pod, the current deck and the account box
+//
 // Start follows the new-player tutorial (js/player.js → tutorial):
 //   'battle' → the guided tutorial battle (Stage 0-1)
 //   'summon' → the guided first Genesis Pod pull
 //   'done'   → Stage 1-1
-// Top left: Signal Shards and the account box (Sign in with Google, see js/auth.js).
-// Below the buttons, the pictures of the Echoes in your current deck.
 
 import { loadDeck } from '../deck.js';
-import { loadPlayer } from '../player.js';
+import { loadPlayer, completePlayer } from '../player.js';
 import { playMenuMusic } from '../music.js';
 import { getUser, signInWithGoogle, signOut, takeSignInError } from '../auth.js';
+import { readyUser, loadAccountSave, isSaved, finishAndClear } from '../cloudSave.js';
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -22,8 +27,11 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   create() {
-    const { width } = this.scale;
-    const cx = width / 2;
+    const cx = this.scale.width / 2;
+    this.accountText = null;   // only the menu has an account box
+    this.signingOut = false;
+    this.page = null;          // everything that belongs to the page showing now (see newPage)
+    this.visit = (this.visit || 0) + 1;  // which visit to this screen this is (see stillHere)
 
     // Menu music (keeps playing if it was already on, e.g. coming back from the Deck screen).
     playMenuMusic(this);
@@ -31,6 +39,123 @@ export default class TitleScene extends Phaser.Scene {
     // Game title
     this.add.text(cx, 180, 'LAST SIGNAL', { fontFamily: FONT, fontSize: '72px', color: '#e6e6e6' }).setOrigin(0.5);
 
+    this.createFullscreenButton();
+
+    // Coming back from another screen, the save is already loaded: straight to the menu.
+    if (readyUser()) this.showMenu();
+    else this.connect(takeSignInError() ? 'Sign-in did not finish. Please try again.' : '');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Before the menu: sign in and load the save
+  // ---------------------------------------------------------------------------
+
+  // Remove the page that is showing, and start an empty one.
+  newPage() {
+    if (this.page) this.page.forEach((part) => part.destroy());
+    this.page = [];
+  }
+
+  pageText(y, value, size, color) {
+    const text = this.add.text(this.scale.width / 2, y, value, {
+      fontFamily: FONT, fontSize: `${size}px`, color, align: 'center', wordWrap: { width: 900 },
+    }).setOrigin(0.5);
+    this.page.push(text);
+    return text;
+  }
+
+  pageButton(x, y, width, height, value, onClick) {
+    const bg = this.add.rectangle(x, y, width, height, PANEL)
+      .setStrokeStyle(2, BLUE)
+      .setInteractive({ useHandCursor: true });
+    bg.on('pointerup', onClick);
+    const label = this.add.text(x, y, value, { fontFamily: FONT, fontSize: '22px', color: '#4fd1ff', align: 'center' })
+      .setOrigin(0.5);
+    this.page.push(bg, label);
+  }
+
+  showLoading(value) {
+    this.newPage();
+    this.pageText(380, value, 22, '#8a94a6');
+  }
+
+  // After waiting for the internet: is the player still on this same visit to the title screen?
+  stillHere(visit) {
+    return this.visit === visit && this.sys.isActive();
+  }
+
+  // Who is signed in? Load their save and open the menu, or ask them to sign in.
+  async connect(message = '') {
+    const visit = this.visit;
+    this.showLoading('Connecting...');
+    try {
+      const user = await getUser();
+      if (!this.stillHere(visit)) return;
+      if (!user) {
+        this.showSignIn(message);
+        return;
+      }
+      this.showLoading('Loading your progress...');
+      const choice = await loadAccountSave(this, user);
+      if (!this.stillHere(visit)) return;
+      if (choice) this.showChoice(choice);
+      else this.showMenu();
+    } catch (error) {
+      console.warn('Could not load the account:', error);
+      if (this.stillHere(visit)) this.showProblem();
+    }
+  }
+
+  showSignIn(message) {
+    this.newPage();
+    this.pageText(290, 'Sign in to start playing', 26, '#e6e6e6');
+    this.pageButton(640, 375, 340, 66, 'Sign in with Google', () => this.openGoogle());
+    this.pageText(440, 'New here? The same button creates your account.', 18, '#8a94a6');
+    this.pageText(470, 'Your progress is saved to your account.', 18, '#8a94a6');
+    if (message) this.pageText(530, message, 18, '#ffb3b3');
+  }
+
+  async openGoogle() {
+    const visit = this.visit;
+    this.showLoading('Opening Google...');
+    try {
+      await signInWithGoogle();   // the browser now leaves for Google's page
+    } catch (error) {
+      console.warn('Could not open Google sign-in:', error);
+      if (this.stillHere(visit)) this.showSignIn('That did not work. Please try again.');
+    }
+  }
+
+  showProblem() {
+    this.newPage();
+    this.pageText(310, 'Your account could not be reached.\nCheck your internet connection.', 22, '#ffb3b3');
+    this.pageButton(640, 410, 260, 60, 'Try again', () => this.connect());
+  }
+
+  // This browser and the account both have progress. Show both, and let the player pick.
+  showChoice(choice) {
+    this.newPage();
+    this.pageText(270, 'Two different saves were found. Which one do you want to keep?', 24, '#e6e6e6');
+    const card = (x, title, save, onPick) => {
+      const player = completePlayer(this, save.player);
+      const value = `${title}\n\n${player.owned.length} Echoes\n${player.shards} Signal Shards`;
+      this.pageButton(x, 400, 340, 180, value, () => {
+        onPick();
+        this.showMenu();
+      });
+    };
+    card(450, 'This browser', choice.local, choice.keepLocal);
+    card(830, 'Your account', choice.account, choice.keepAccount);
+    this.pageText(530, 'The other one will be replaced. This can\'t be undone.', 18, '#ffb3b3');
+  }
+
+  // ---------------------------------------------------------------------------
+  // The menu (only after signing in)
+  // ---------------------------------------------------------------------------
+
+  showMenu() {
+    this.newPage();
+    const cx = this.scale.width / 2;
     const player = loadPlayer(this);
     const tutorialStage = this.cache.json.get('tutorial').stageId;
 
@@ -63,70 +188,56 @@ export default class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: start, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
 
     this.showDeck(cx);
-    this.createFullscreenButton();
     this.createAccountBox();
   }
 
   // ---------------------------------------------------------------------------
-  // Account box (top left, under the Signal Shards)
-  //   guest     → [Sign in with Google]
-  //   signed in → the player's name and [Sign out]
+  // Account box (top left, under the Signal Shards): [Sign out], the player's name,
+  // and whether their progress has reached the account yet.
   // ---------------------------------------------------------------------------
 
   createAccountBox() {
-    this.accountButton = this.add.rectangle(146, 104, 240, 52, PANEL)
+    const bg = this.add.rectangle(146, 104, 240, 52, PANEL)
       .setStrokeStyle(2, BLUE)
       .setInteractive({ useHandCursor: true });
-    this.accountLabel = this.add.text(146, 104, '', { fontFamily: FONT, fontSize: '18px', color: '#4fd1ff' }).setOrigin(0.5);
-    this.accountText = this.add.text(28, 150, '', { fontFamily: FONT, fontSize: '16px', color: '#8a94a6' }).setOrigin(0, 0.5);
-    this.accountButton.on('pointerup', () => this.tapAccountButton());
+    this.add.text(146, 104, 'Sign out', { fontFamily: FONT, fontSize: '18px', color: '#4fd1ff' }).setOrigin(0.5);
+    bg.on('pointerup', () => this.leaveAccount());
 
-    this.accountBusy = false;
-    this.refreshAccount(takeSignInError() ? 'Sign-in did not finish. Please try again.' : '');
+    const { name } = readyUser();
+    const shortName = name.length > 24 ? `${name.slice(0, 23)}…` : name;
+    this.add.text(28, 150, `Signed in as ${shortName}`, { fontFamily: FONT, fontSize: '16px', color: '#7dff9a' })
+      .setOrigin(0, 0.5);
+    this.accountText = this.add.text(28, 174, '', { fontFamily: FONT, fontSize: '14px', color: '#8a94a6' })
+      .setOrigin(0, 0.5);
+    this.accountBusy = '';   // what the box is doing right now, e.g. 'Signing out...'
   }
 
-  // Ask auth.js who is signed in, then show it. "message" is shown to guests instead of the usual hint.
-  async refreshAccount(message = '') {
-    this.accountBusy = true;
-    this.accountLabel.setText('Loading...');
-    let user = null;
-    try {
-      user = await getUser();
-    } catch (error) {
-      console.warn('Could not check the account:', error);
-      message = 'Accounts are not reachable right now.';
-    }
-    // The player may have left the title screen while we waited. Then there is nothing to update.
-    if (!this.accountLabel.active) return;
-
-    this.user = user;
-    this.accountBusy = false;
-    this.accountLabel.setText(user ? 'Sign out' : 'Sign in with Google');
-    if (user) {
-      const name = user.name.length > 24 ? `${user.name.slice(0, 23)}…` : user.name;
-      this.accountText.setText(`Signed in as ${name}`).setColor('#7dff9a');
-    } else {
-      this.accountText.setText(message || 'Playing as a guest').setColor(message ? '#ffb3b3' : '#8a94a6');
-    }
+  update() {
+    if (!this.accountText) return;
+    this.accountText.setText(this.accountBusy || (isSaved() ? 'Progress saved' : 'Saving progress...'));
   }
 
-  async tapAccountButton() {
-    if (this.accountBusy) return;  // ignore double taps
-    this.accountBusy = true;
-    this.accountLabel.setText(this.user ? 'Signing out...' : 'Opening Google...');
+  async leaveAccount() {
+    if (this.signingOut) return;  // ignore double taps
+    const visit = this.visit;
+    this.accountBusy = 'Signing out...';
+    this.signingOut = true;
     let message = '';
     try {
-      if (this.user) {
-        await signOut();
-      } else {
-        await signInWithGoogle();
-        return;  // the browser is now leaving for Google's page
-      }
+      // Upload the last changes first, so signing out never loses progress.
+      if (await finishAndClear()) await signOut();
+      else message = 'Not signed out: progress is not saved yet';
     } catch (error) {
-      console.warn('Account button failed:', error);
-      message = 'That did not work. Please try again.';
+      console.warn('Could not sign out:', error);
     }
-    if (this.accountLabel.active) this.refreshAccount(message);
+    if (!this.stillHere(visit)) return;
+    if (message && readyUser()) {
+      this.accountBusy = message;
+      this.signingOut = false;
+      this.time.delayedCall(4000, () => { this.accountBusy = ''; });
+    } else {
+      this.scene.restart();
+    }
   }
 
   // Top-right button: full screen on/off. Only shown if this browser supports it
@@ -168,7 +279,9 @@ export default class TitleScene extends Phaser.Scene {
     const bg = this.add.rectangle(x, y, 260, 58, PANEL)
       .setStrokeStyle(2, BLUE)
       .setInteractive({ useHandCursor: true });
-    bg.on('pointerdown', onClick);
+    bg.on('pointerdown', () => {
+      if (!this.signingOut) onClick();   // the save is being put away: don't start anything new
+    });
     return this.add.text(x, y, value, { fontFamily: FONT, fontSize: '24px', color: '#4fd1ff' }).setOrigin(0.5);
   }
 

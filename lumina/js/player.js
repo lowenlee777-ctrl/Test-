@@ -8,13 +8,15 @@
 //   nextUnlock    how many of tutorial.json's starterUnlocks have joined so far
 //
 // Like deck.js, it is kept in Phaser's registry (shared by all scenes) and in the
-// browser's localStorage (so it survives a reload). Later, with Supabase, all of this
-// moves to the server (GAME_DESIGN.md §12).
+// browser's localStorage (so it survives a reload). js/cloudSave.js then copies it to the
+// player's account. Later, summons and rewards move to the server (GAME_DESIGN.md §12).
 //
-// To start over as a new player, type this in the browser console and reload:
-//   localStorage.removeItem('lastSignal.player'); localStorage.removeItem('lastSignal.deck')
+// To start over as a new player: delete your row in the Supabase "saves" table, then type
+// this in the browser console and reload:
+//   ['player', 'deck', 'sync'].forEach((part) => localStorage.removeItem('lastSignal.' + part))
 
 import { loadDeck, saveDeck } from './deck.js';
+import { saveChanged } from './cloudSave.js';
 
 const STORAGE_KEY = 'lastSignal.player';
 
@@ -42,7 +44,12 @@ export function loadPlayer(scene) {
       player = null;
     }
   }
-  // Fill in anything missing (for example, an older save without "fragments").
+  return completePlayer(scene, player);
+}
+
+// Fill in anything missing (for example, an older save without "fragments").
+// player = null gives a brand-new player.
+export function completePlayer(scene, player) {
   return { ...newPlayer(scene), ...(player || {}) };
 }
 
@@ -53,6 +60,7 @@ export function savePlayer(scene, player) {
   } catch (error) {
     // Saving is blocked in this browser. The registry still keeps it until the page reloads.
   }
+  saveChanged();
 }
 
 // Give the player an Echo. If the deck still has an empty slot, the Echo goes straight in.
