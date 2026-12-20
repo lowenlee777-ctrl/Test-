@@ -48,6 +48,7 @@ export default class BattleUIScene extends Phaser.Scene {
     });
 
     this.createZoomButtons();
+    this.createPauseButton();
     this.createEnergyBar();
     this.createCards();
     this.createQuizButton();
@@ -91,6 +92,22 @@ export default class BattleUIScene extends Phaser.Scene {
 
   drawZoomLabel() {
     this.zoomLabel.setText(`${Math.round(this.battle.zoom * 100)}%`);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pause button (top right, under the ENERGY bar). Esc and P do the same.
+  // ---------------------------------------------------------------------------
+
+  createPauseButton() {
+    this.button(1195, 86, 90, 52, 'Pause', 18, () => this.openPause());
+    this.input.keyboard.on('keydown-ESC', () => this.openPause());
+    this.input.keyboard.on('keydown-P', () => this.openPause());
+  }
+
+  // PauseScene freezes the battle and this HUD, and shows Resume / Restart / Quit.
+  openPause() {
+    if (this.battle.over) return;
+    this.scene.launch('PauseScene');
   }
 
   // ---------------------------------------------------------------------------

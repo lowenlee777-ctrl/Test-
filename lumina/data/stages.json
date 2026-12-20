@@ -6,7 +6,7 @@
       "chapter": "frozen-harbor",
       "name": "First Signal (Tutorial)",
       "type": "tutorial",
-      "laneWidth": 2400,
+      "laneWidth": 1600,
       "arkHp": 1500,
       "spireHp": 600,
       "spawns": [
@@ -22,7 +22,7 @@
       "chapter": "frozen-harbor",
       "name": "Harbor Gate",
       "type": "standard",
-      "laneWidth": 2400,
+      "laneWidth": 1600,
       "arkHp": 1500,
       "spireHp": 2000,
       "spawns": [

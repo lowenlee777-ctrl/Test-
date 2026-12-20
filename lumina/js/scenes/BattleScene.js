@@ -70,12 +70,14 @@ export default class BattleScene extends Phaser.Scene {
     this.add.rectangle(laneWidth / 2, GROUND_Y, laneWidth, 2, 0x3a4250).setDepth(-2);        // ground line
 
     // Background picture (js/art/baseArt.js): Echo side on the left, Nullborn side on the right.
-    // It is stretched to the lane's width, and its ground line is lined up with GROUND_Y.
+    // It is scaled to the lane's width (same scale up and down, so nothing looks squashed),
+    // and its ground line is lined up with GROUND_Y.
     // Depth -1 puts it behind everything else.
     if (this.textures.exists('bg-frozen-harbor')) {
-      this.add.image(0, GROUND_Y - BG_SIZE.groundY, 'bg-frozen-harbor')
+      const scale = laneWidth / BG_SIZE.width;
+      this.add.image(0, GROUND_Y - BG_SIZE.groundY * scale, 'bg-frozen-harbor')
         .setOrigin(0, 0)
-        .setDisplaySize(laneWidth, BG_SIZE.height)
+        .setScale(scale)
         .setDepth(-1);
     }
 

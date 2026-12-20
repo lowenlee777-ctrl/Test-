@@ -50,6 +50,7 @@ The last living human, **P**, rebuilds a team of **Echoes** from the data of the
 | `DeckScene` | Roster, deck slots, Bonds, Deck Power | Pick up to 5 owned Echoes, 18 per page (no Bonds or Deck Power yet) |
 | `BattleScene` | Lane, bases, units, combat, P Cannon | Basics working (no P Cannon) |
 | `BattleUIScene` | Energy bar, quiz overlay, unit cards; runs on top of `BattleScene` | Working (no Reactor Upgrade yet) |
+| `PauseScene` | Pause menu over the battle: resume, restart, quit (extra, not in the GAME_DESIGN scene map) | Working |
 | `ResultScene` | Win / lose screen: stars, stats, rewards or tips (extra, not in the GAME_DESIGN scene map) | Working (rewards not saved) |
 | `SummonScene` | Genesis Pod reveal sequence | Working: 6-step reveal, ×1 / ×10 / daily free pull, skip, pity (saved in the browser until Supabase) |
 | `GrowthScene` | Level, Ascension, Skill, Memory Files, Ark Research | Not started |
@@ -97,6 +98,7 @@ Science game project/
     │       ├── DeckScene.js   ← pick which Echoes go into the deck
     │       ├── BattleScene.js ← lane battle + battle state (energy, cooldowns)
     │       ├── BattleUIScene.js ← HUD: energy bar, unit cards, quiz, tutorial tips
+    │       ├── PauseScene.js  ← pause menu: resume, restart, quit
     │       ├── ResultScene.js ← win / lose screen, saves shards and starter unlocks
     │       └── SummonScene.js ← Genesis Pod: shards in, radar, lock-on, build, breakthrough, reveal card
     ├── data/
@@ -127,16 +129,17 @@ Science game project/
   - `quiz_questions.json`: 15 Chapter 1 (Frozen Harbor) questions, 5 per difficulty, answers checked.
 
 - `BattleScene` basics (Stage 1-1 in `stages.json`):
-  - Lane 2400px wide, camera drag-scroll, Ark and Spire with HP.
-  - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 53% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
+  - Lane 1600px wide (`laneWidth` in `stages.json`; shortened from 2400), camera drag-scroll, Ark and Spire with HP.
+  - Zoom: mouse wheel (centered on the mouse) or the −/+ buttons under the stage title (tap the % to go back to 100%). From 80% (whole lane fits) to 200%. The ground line stays at the same height on screen and the camera never scrolls past the lane ends (`BattleScene.zoomBy` / `updateCamera`). The stage title moved into `BattleUIScene` so zoom doesn't scale it. Phones: two-finger pinch zooms (centered between the fingers); one finger drags.
   - Echoes and enemies are drawn with their pictures from `js/art/` (a unit without a drawing falls back to a colored box). All have a name and HP bar. They walk, stop when a foe is in range, attack, get knocked back at HP thresholds and fade out on death.
   - Animations (code-only, no sprite sheets). Every one of the 108 characters has its own set in `js/battle/unitMotion.js` (`MOTIONS` table → named moves in `WALKS`, `IDLES`, `ATTACKS`, `SHOTS`, `DEATHS`); a character left out of the table uses `DEFAULT_MOTION`. Examples: Pebble tumbles and headbutts, Gel Guard wobbles and melts, Sable Mach dashes with an afterimage trail, Lens fires a laser, Prism a rainbow beam, Parabola a real parabola lob, Doppler sound rings, Thermite a spinning flask, Tectonic and Siege Walker shake the screen on steps and hits, Static Wisp glitches and fires zig-zag bolts, Gull Drone swoops and dives, machines explode and flyers fall when they die. Each character can have its own spark color. Shared by everyone: spawn pop-in, white hit flash, knockback hop. Poses are written facing right and mirrored for enemies. Only the picture moves; the name and HP bar stay still. Damage timing is unchanged (shots are for looks; damage lands at the hit).
-  - Bases and background (`js/art/baseArt.js`, loaded in `BootScene` as `base-ark`, `base-spire`, `bg-frozen-harbor`): the Ark is a snowy research vault with a round vault door and a cyan signal antenna; the Spire is a jagged black tower with a red core and floating shards. Both flash white when hit. The background is one 2400×1380 picture stretched to the lane width, lined up with the ground line: the Echo (left) side has aurora, a working crane and cyan lamps; the middle has a frozen ship; the Nullborn (right) side has a red storm sky, a broken crane, red lights, crystals and cracked ice. The old plain ground stays behind it as a fallback.
+  - Bases and background (`js/art/baseArt.js`, loaded in `BootScene` as `base-ark`, `base-spire`, `bg-frozen-harbor`): the Ark is a snowy research vault with a round vault door and a cyan signal antenna; the Spire is a jagged black tower with a red core and floating shards. Both flash white when hit. The background is one 2400×1380 picture scaled evenly to the lane width, lined up with the ground line: the Echo (left) side has aurora, a working crane and cyan lamps; the middle has a frozen ship; the Nullborn (right) side has a red storm sky, a broken crane, red lights, crystals and cracked ice. The old plain ground stays behind it as a fallback.
   - Range is checked along the x axis only. Trait bonus (Volt Boxer vs `MECH`), `MUTANT` regen and the 50-unit field cap all work.
   - `VOID` enemies ignore their first knockback (later ones work).
   - `AERIAL` enemies are drawn 45 px above the lane. Only Echoes with `hitsAir: true` in `echoes.json` (Rangers, Blasters, Wren Halley) can target them; other Echoes walk under them. AERIAL enemies still attack ground Echoes and the Ark.
   - Loss tips count `AERIAL` as countered if the deck has any `hitsAir` Echo.
   - Enemies spawn on the timer from `stages.json`. Stage 1-1: Rust Drone and Frost Mutant keep coming; the 8 newer enemies arrive one type at a time from 0:25 (limited counts), ending with one Siege Walker at 1:40. Draft timing, not playtested. `setSpeed()` scales movement, timers and tweens (for 2× speed and the quiz's half speed later).
+- `PauseScene` (pause menu): the Pause button (top right), Esc or P freezes the battle, HUD, quiz timer and music. Resume (also Esc/P) carries on, Restart starts the stage again, Quit to title leaves with no rewards. The HUD is hidden while paused, so an open quiz question can't be read for free.
 - `BattleUIScene` (rules in `battle.json`):
   - ENERGY starts at 100 (max 500) and resets to 0 when the battle ends.
   - Cards come from the player's deck (`deck.js`). One row of cards (up to 150 px wide) with the Echo's picture, name, cost and a rarity-colored frame (Ancient cycles through colors). Tap a card (or press 1–8) to pay the cost and deploy. The card fades when you can't afford it, and a cover shrinks during the cooldown. Cooldowns live in `BattleScene`, so they slow down with the battle.
