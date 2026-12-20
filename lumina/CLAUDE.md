@@ -79,6 +79,7 @@ Science game project/
     ├── js/
     │   ├── game.js            ← Phaser config, starts the game
     │   ├── deck.js            ← loadDeck / saveDeck (registry + localStorage), playableEchoes (owned only)
+    │   ├── auth.js            ← Sign in with Google (Supabase): getUser, signInWithGoogle, signOut
     │   ├── player.js          ← player save: shards, owned Echoes, fragments, pity, tutorial step, starter unlocks
     │   ├── gacha.js           ← Genesis Pod rolls: rates, pity, 10-pull guarantee, duplicates → fragments
     │   ├── music.js           ← playMenuMusic / stopMenuMusic (Title and Deck background music)
@@ -150,6 +151,12 @@ Science game project/
   - `index.html`: no browser pinch-zoom of the page, full screen around the notch, home-screen app meta tags. `style.css`: no pull-to-refresh or text selection, `touch-action: none` on the game, game box kept clear of the notch.
   - Title page: Full screen button (only where the browser supports it, so not on iPhone Safari). It also asks the phone to lock to landscape.
   - Battle zoom buttons are bigger (64×52) so they are easy to tap.
+
+- Accounts (`js/auth.js`, account box at the top left of `TitleScene`):
+  - Sign in with Google through Supabase (project `last-signal`, Seoul). Optional: guests can play everything. The Supabase library loads from jsDelivr only when needed, so the game still starts if it can't be reached.
+  - Only the Project URL and publishable key are in the code. The Google Client Secret lives only in the Supabase dashboard.
+  - Allowed return addresses (Supabase → Authentication → URL Configuration): `127.0.0.1:5500`, `localhost:5500` and `test-lumina-theta.vercel.app`. A new web address must be added there or sign-in won't return to the game.
+  - The game save is NOT tied to the account yet: it stays in the browser, so everyone on the same browser shares it.
 
 - New-player tutorial and ownership (`js/player.js`, `data/tutorial.json`, saved in `localStorage` as `lastSignal.player` until Supabase):
   - A new player owns only **Pebble and Kit Ampere** and starts with 3,000 Signal Shards (`gacha.json` → `startShards`).

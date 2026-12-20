@@ -4,11 +4,13 @@
 //   'battle' → the guided tutorial battle (Stage 0-1)
 //   'summon' → the guided first Genesis Pod pull
 //   'done'   → Stage 1-1
+// Top left: Signal Shards and the account box (Sign in with Google, see js/auth.js).
 // Below the buttons, the pictures of the Echoes in your current deck.
 
 import { loadDeck } from '../deck.js';
 import { loadPlayer } from '../player.js';
 import { playMenuMusic } from '../music.js';
+import { getUser, signInWithGoogle, signOut, takeSignInError } from '../auth.js';
 
 const FONT = 'Segoe UI, sans-serif';
 const BLUE = 0x4fd1ff;
@@ -62,6 +64,69 @@ export default class TitleScene extends Phaser.Scene {
 
     this.showDeck(cx);
     this.createFullscreenButton();
+    this.createAccountBox();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Account box (top left, under the Signal Shards)
+  //   guest     → [Sign in with Google]
+  //   signed in → the player's name and [Sign out]
+  // ---------------------------------------------------------------------------
+
+  createAccountBox() {
+    this.accountButton = this.add.rectangle(146, 104, 240, 52, PANEL)
+      .setStrokeStyle(2, BLUE)
+      .setInteractive({ useHandCursor: true });
+    this.accountLabel = this.add.text(146, 104, '', { fontFamily: FONT, fontSize: '18px', color: '#4fd1ff' }).setOrigin(0.5);
+    this.accountText = this.add.text(28, 150, '', { fontFamily: FONT, fontSize: '16px', color: '#8a94a6' }).setOrigin(0, 0.5);
+    this.accountButton.on('pointerup', () => this.tapAccountButton());
+
+    this.accountBusy = false;
+    this.refreshAccount(takeSignInError() ? 'Sign-in did not finish. Please try again.' : '');
+  }
+
+  // Ask auth.js who is signed in, then show it. "message" is shown to guests instead of the usual hint.
+  async refreshAccount(message = '') {
+    this.accountBusy = true;
+    this.accountLabel.setText('Loading...');
+    let user = null;
+    try {
+      user = await getUser();
+    } catch (error) {
+      console.warn('Could not check the account:', error);
+      message = 'Accounts are not reachable right now.';
+    }
+    // The player may have left the title screen while we waited. Then there is nothing to update.
+    if (!this.accountLabel.active) return;
+
+    this.user = user;
+    this.accountBusy = false;
+    this.accountLabel.setText(user ? 'Sign out' : 'Sign in with Google');
+    if (user) {
+      const name = user.name.length > 24 ? `${user.name.slice(0, 23)}…` : user.name;
+      this.accountText.setText(`Signed in as ${name}`).setColor('#7dff9a');
+    } else {
+      this.accountText.setText(message || 'Playing as a guest').setColor(message ? '#ffb3b3' : '#8a94a6');
+    }
+  }
+
+  async tapAccountButton() {
+    if (this.accountBusy) return;  // ignore double taps
+    this.accountBusy = true;
+    this.accountLabel.setText(this.user ? 'Signing out...' : 'Opening Google...');
+    let message = '';
+    try {
+      if (this.user) {
+        await signOut();
+      } else {
+        await signInWithGoogle();
+        return;  // the browser is now leaving for Google's page
+      }
+    } catch (error) {
+      console.warn('Account button failed:', error);
+      message = 'That did not work. Please try again.';
+    }
+    if (this.accountLabel.active) this.refreshAccount(message);
   }
 
   // Top-right button: full screen on/off. Only shown if this browser supports it
